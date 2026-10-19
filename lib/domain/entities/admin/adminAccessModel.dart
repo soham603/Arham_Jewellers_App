@@ -3,13 +3,30 @@ class AccessRequestUser {
   final String? name;
   final String? email;
   final String? phoneNumber;
+  final String? companyName;
   final String role;
+
+  String get displayName {
+    final party = companyName?.trim();
+    return (party != null && party.isNotEmpty) ? party : (name ?? 'Unknown User');
+  }
+
+  bool get hasPartyName {
+    final party = companyName?.trim();
+    final person = name?.trim();
+    return party != null &&
+        party.isNotEmpty &&
+        person != null &&
+        person.isNotEmpty &&
+        party != person;
+  }
 
   AccessRequestUser({
     required this.id,
     this.name,
     this.email,
     this.phoneNumber,
+    this.companyName,
     required this.role,
   });
 
@@ -19,6 +36,7 @@ class AccessRequestUser {
       name: json['name'],
       email: json['email'],
       phoneNumber: json['phoneNumber'],
+      companyName: json['companyName'],
       role: json['role'] ?? 'USER',
     );
   }

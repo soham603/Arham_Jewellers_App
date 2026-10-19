@@ -20,6 +20,20 @@ class UserSearchModel {
   final bool? isRetailer;
   final String? forgotPasswordStatus;
 
+  String get displayName {
+    final party = companyName?.trim();
+    return (party != null && party.isNotEmpty) ? party : name;
+  }
+
+  bool get hasPartyName {
+    final party = companyName?.trim();
+    final person = name.trim();
+    return party != null &&
+        party.isNotEmpty &&
+        person.isNotEmpty &&
+        party != person;
+  }
+
   UserSearchModel({
     required this.id,
     required this.name,

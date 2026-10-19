@@ -244,7 +244,7 @@ class _ApproveUsersScreenState extends State<ApproveUsersScreen> {
                       onChanged: controller.onSearchTextChanged,
                       hintText: controller.searchMode == SearchMode.PHONE
                           ? 'Search by phone number...'
-                          : 'Search by user name...',
+                          : 'Search by party or contact name...',
                       outerBackgroundColor: Colors.transparent,
                       showShadow: false,
                     ),
@@ -536,8 +536,8 @@ class _ApproveUsersScreenState extends State<ApproveUsersScreen> {
             children: [
               Text(
                 req.status == 'APPROVED'
-                    ? 'Extend access for ${req.user?.name ?? 'this user'} until:'
-                    : 'Grant access to ${req.user?.name ?? 'this user'} until:',
+                    ? 'Extend access for ${req.user?.displayName ?? 'this user'} until:'
+                    : 'Grant access to ${req.user?.displayName ?? 'this user'} until:',
                 style: TextStyle(
                   fontSize: context.getResponsiveSize(3.4),
                   color: context.colorPalette.textColor,
@@ -687,8 +687,8 @@ class _ApproveUsersScreenState extends State<ApproveUsersScreen> {
         ),
         content: Text(
           req.status == 'APPROVED'
-              ? 'Are you sure you want to revoke access for ${req.user?.name ?? "this user"}? This will immediately remove their access.'
-              : 'Are you sure you want to reject ${req.user?.name ?? "this user"}\'s access request?',
+              ? 'Are you sure you want to revoke access for ${req.user?.displayName ?? "this user"}? This will immediately remove their access.'
+              : 'Are you sure you want to reject ${req.user?.displayName ?? "this user"}\'s access request?',
           style: TextStyle(
             fontSize: context.getResponsiveSize(3.8),
             color: context.colorPalette.textColor,
@@ -987,6 +987,9 @@ class _RequestCardState extends State<_RequestCard> {
   Widget build(BuildContext context) {
     final req = widget.request;
     final user = req.user;
+    final title = user?.displayName ?? 'Unknown User';
+    final phoneLine = user?.phoneNumber ?? user?.email ?? '—';
+    final contactName = user?.hasPartyName == true ? user!.name : null;
     final statusColor = _statusColor(req.status);
     final cardColor = AppColors.primaryGold;
 
@@ -1022,8 +1025,7 @@ class _RequestCardState extends State<_RequestCard> {
                     ),
                     child: Center(
                       child: Text(
-                        (user?.name?.isNotEmpty == true ? user!.name![0] : '?')
-                            .toUpperCase(),
+                        (title.isNotEmpty ? title[0] : '?').toUpperCase(),
                         style: TextStyle(
                           fontSize: context.getResponsiveSize(5),
                           fontWeight: FontWeight.w700,
@@ -1039,18 +1041,34 @@ class _RequestCardState extends State<_RequestCard> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          user?.name ?? 'Unknown User',
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: context.getResponsiveSize(4.2),
                             fontWeight: FontWeight.w700,
                             color: context.colorPalette.textColor,
                           ),
                         ),
-                        SizedBox(height: context.heightPercent(0.3)),
+                        if (contactName != null) ...[
+                          SizedBox(height: context.heightPercent(0.2)),
+                          Text(
+                            contactName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: context.getResponsiveSize(3.2),
+                              color: context.colorPalette.subTitleColor,
+                            ),
+                          ),
+                        ],
+                        SizedBox(height: context.heightPercent(0.2)),
                         Text(
-                          user?.phoneNumber ?? user?.email ?? '—',
+                          phoneLine,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: context.getResponsiveSize(3.2),
+                            fontSize: context.getResponsiveSize(3),
                             color: context.colorPalette.subTitleColor,
                           ),
                         ),
@@ -1120,6 +1138,22 @@ class _RequestCardState extends State<_RequestCard> {
               padding: EdgeInsets.all(context.getResponsiveSize(4)),
               child: Column(
                 children: [
+                  if (user?.companyName?.trim().isNotEmpty == true) ...[
+                    _infoRow(
+                      context,
+                      Icons.business_rounded,
+                      'Party Name',
+                      user!.companyName!,
+                    ),
+                    SizedBox(height: context.heightPercent(0.8)),
+                  ],
+                  _infoRow(
+                    context,
+                    Icons.person_outline_rounded,
+                    'Contact Person',
+                    user?.name ?? '—',
+                  ),
+                  SizedBox(height: context.heightPercent(0.8)),
                   _infoRow(
                     context,
                     Icons.email_rounded,
@@ -1409,7 +1443,13 @@ class _RequestCardState extends State<_RequestCard> {
     );
   }
 
-  Widget _infoRow(BuildContext ctx, IconData icon, String label, String value) {
+  Widget _infoRow(
+    BuildContext ctx,
+    IconData icon,
+    String label,
+    String value, {
+    int maxLines = 2,
+  }) {
     return Row(
       children: [
         Icon(
@@ -1428,7 +1468,7 @@ class _RequestCardState extends State<_RequestCard> {
         Expanded(
           child: Text(
             value,
-            maxLines: 1,
+            maxLines: maxLines,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: ctx.getResponsiveSize(3.2),
@@ -1537,8 +1577,8 @@ class _RequestCardState extends State<_RequestCard> {
         ),
         content: Text(
           newValue
-              ? 'Grant retailer privileges to ${req.user?.name ?? 'this user'}?'
-              : 'Remove retailer privileges from ${req.user?.name ?? 'this user'}?',
+              ? 'Grant retailer privileges to ${req.user?.displayName ?? 'this user'}?'
+              : 'Remove retailer privileges from ${req.user?.displayName ?? 'this user'}?',
           style: TextStyle(
             fontSize: context.getResponsiveSize(3.4),
             color: context.colorPalette.textColor,
@@ -1636,7 +1676,9 @@ class _SearchResultTile extends StatelessWidget {
               radius: context.getResponsiveSize(4.5),
               backgroundColor: context.colorPalette.primaryColor.withValues(alpha: 0.1),
               child: Text(
-                user.name.isNotEmpty ? user.name[0].toUpperCase() : '?',
+                user.displayName.isNotEmpty
+                    ? user.displayName[0].toUpperCase()
+                    : '?',
                 style: TextStyle(
                   fontSize: context.getResponsiveSize(3.5),
                   fontWeight: FontWeight.w700,
@@ -1650,15 +1692,29 @@ class _SearchResultTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    user.name,
+                    user.displayName,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: context.getResponsiveSize(3.8),
                       fontWeight: FontWeight.w600,
                       color: context.colorPalette.textColor,
                     ),
                   ),
+                  if (user.hasPartyName)
+                    Text(
+                      user.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: context.getResponsiveSize(3),
+                        color: context.colorPalette.subTitleColor,
+                      ),
+                    ),
                   Text(
                     user.phoneNumber,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: context.getResponsiveSize(3),
                       color: context.colorPalette.subTitleColor,

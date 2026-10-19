@@ -209,7 +209,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
   String _searchHintText() {
     switch (controller.searchMode) {
       case UserSearchMode.NAME:
-        return 'Search by name...';
+        return 'Search by party or contact name...';
       case UserSearchMode.EMAIL:
         return 'Search by email...';
       case UserSearchMode.PHONE:
@@ -540,7 +540,8 @@ class _UserCard extends StatelessWidget {
               ),
               child: Center(
                 child: Text(
-                  (user.name.isNotEmpty ? user.name[0] : '?').toUpperCase(),
+                  (user.displayName.isNotEmpty ? user.displayName[0] : '?')
+                      .toUpperCase(),
                   style: TextStyle(
                     fontSize: context.getResponsiveSize(5),
                     fontWeight: FontWeight.w700,
@@ -558,8 +559,8 @@ class _UserCard extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          user.name,
-                          maxLines: 1,
+                          user.displayName,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: context.getResponsiveSize(4),
@@ -570,27 +571,28 @@ class _UserCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  SizedBox(height: context.heightPercent(0.3)),
+                  if (user.hasPartyName) ...[
+                    SizedBox(height: context.heightPercent(0.2)),
+                    Text(
+                      user.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: context.getResponsiveSize(3),
+                        color: context.colorPalette.subTitleColor,
+                      ),
+                    ),
+                  ],
+                  SizedBox(height: context.heightPercent(0.2)),
                   Text(
                     user.phoneNumber,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: context.getResponsiveSize(3.2),
                       color: context.colorPalette.subTitleColor,
                     ),
                   ),
-                  if (user.companyName != null &&
-                      user.companyName!.isNotEmpty) ...[
-                    SizedBox(height: context.heightPercent(0.2)),
-                    Text(
-                      user.companyName!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: context.getResponsiveSize(2.8),
-                        color: context.colorPalette.subTitleColor,
-                      ),
-                    ),
-                  ],
                    if (user.role.toUpperCase() != 'SUPERADMIN' && user.role.toUpperCase() != 'ADMIN') ...[
                     SizedBox(height: context.heightPercent(0.4)),
                     Container(
@@ -786,15 +788,27 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                     _detailCard(
                       context,
                       children: [
-                        _detailRow(context, Icons.person_outline, 'Name', user.name),
+                        if (user.companyName != null && user.companyName!.isNotEmpty) ...[
+                          _detailRow(
+                            context,
+                            Icons.business_outlined,
+                            'Party Name',
+                            user.companyName!,
+                            maxLines: 2,
+                          ),
+                          _divider(context),
+                        ],
+                        _detailRow(
+                          context,
+                          Icons.person_outline,
+                          'Contact Person',
+                          user.name,
+                          maxLines: 2,
+                        ),
                         _divider(context),
                         _detailRow(context, Icons.email_outlined, 'Email', user.email),
                         _divider(context),
                         _detailRow(context, Icons.phone_outlined, 'Phone', user.phoneNumber),
-                        if (user.companyName != null && user.companyName!.isNotEmpty) ...[
-                          _divider(context),
-                          _detailRow(context, Icons.business_outlined, 'Company', user.companyName!),
-                        ],
                         if (user.area != null && user.area!.isNotEmpty) ...[
                           _divider(context),
                           _detailRow(context, Icons.location_on_outlined, 'Area', user.area!),
@@ -945,7 +959,8 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
           ),
           child: Center(
             child: Text(
-              (user.name.isNotEmpty ? user.name[0] : '?').toUpperCase(),
+              (user.displayName.isNotEmpty ? user.displayName[0] : '?')
+                  .toUpperCase(),
               style: TextStyle(
                 fontSize: context.getResponsiveSize(8),
                 fontWeight: FontWeight.w700,
@@ -956,44 +971,62 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
         ),
         SizedBox(height: context.heightPercent(1)),
         Text(
-          user.name,
+          user.displayName,
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: context.getResponsiveSize(5.5),
             fontWeight: FontWeight.w700,
             color: AppColors.textDark,
           ),
         ),
+        if (user.hasPartyName) ...[
+          SizedBox(height: context.heightPercent(0.2)),
+          Text(
+            user.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: context.getResponsiveSize(3.5),
+              color: context.colorPalette.subTitleColor,
+            ),
+          ),
+        ],
         SizedBox(height: context.heightPercent(0.3)),
         Text(
           user.email,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: context.getResponsiveSize(3.5),
             color: context.colorPalette.subTitleColor,
           ),
         ),
         SizedBox(height: context.heightPercent(1)),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: context.getResponsiveSize(2),
+          runSpacing: context.heightPercent(0.4),
           children: [
             _badge(
               context,
               label: user.role,
               color: _roleBadgeColor(user.role),
             ),
-            SizedBox(width: context.getResponsiveSize(2)),
             _badge(
               context,
               label: statusLabel,
               color: statusColor,
             ),
-            if (user.isRetailer == true) ...[
-              SizedBox(width: context.getResponsiveSize(2)),
+            if (user.isRetailer == true)
               _badge(
                 context,
                 label: 'Retailer',
                 color: const Color(0xFFD4AF37),
               ),
-            ],
           ],
         ),
       ],
@@ -1415,7 +1448,7 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
           ],
         ),
         content: Text(
-          'Are you sure you want to deactivate ${widget.user.name}? They will no longer be able to access the app.',
+          'Are you sure you want to deactivate ${widget.user.displayName}? They will no longer be able to access the app.',
           style: TextStyle(
             fontSize: context.getResponsiveSize(3.8),
             color: context.colorPalette.textColor,
@@ -1483,7 +1516,7 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
           ],
         ),
         content: Text(
-          'Activate ${widget.user.name}\'s account? They will regain access to the app.',
+          'Activate ${widget.user.displayName}\'s account? They will regain access to the app.',
           style: TextStyle(
             fontSize: context.getResponsiveSize(3.8),
             color: context.colorPalette.textColor,
@@ -1562,7 +1595,7 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Promote ${widget.user.name} to admin.',
+                  'Promote ${widget.user.displayName} to admin.',
                   style: TextStyle(
                     fontSize: context.getResponsiveSize(3.8),
                     color: context.colorPalette.textColor,
@@ -1734,7 +1767,7 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Remove admin privileges from ${widget.user.name}? They will continue as a customer.',
+                  'Remove admin privileges from ${widget.user.displayName}? They will continue as a customer.',
                   style: TextStyle(
                     fontSize: context.getResponsiveSize(3.8),
                     color: context.colorPalette.textColor,
@@ -1895,8 +1928,8 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
         ),
         content: Text(
           newValue
-              ? 'Grant retailer privileges to ${widget.user.name}?'
-              : 'Remove retailer privileges from ${widget.user.name}?',
+              ? 'Grant retailer privileges to ${widget.user.displayName}?'
+              : 'Remove retailer privileges from ${widget.user.displayName}?',
           style: TextStyle(
             fontSize: context.getResponsiveSize(3.8),
             color: context.colorPalette.textColor,
@@ -1998,7 +2031,7 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Set a new password for ${widget.user.name}',
+                  'Set a new password for ${widget.user.displayName}',
                   style: TextStyle(
                     fontSize: context.getResponsiveSize(3.4),
                     color: context.colorPalette.textColor,
