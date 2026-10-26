@@ -121,6 +121,18 @@ class AdminAccessRepository extends BaseRepository implements IAdminAccessReposi
   }
 
   @override
+  Future<Map<String, dynamic>> toggleShareAccess({
+    required Map<String, dynamic> data,
+  }) async {
+    final response = await dio.post(
+      ApiUrlConstants.ADMIN_ACCESS_TOGGLE_SHARE_ACCESS,
+      data: data,
+      options: Options(extra: {'requiresAuth': true}),
+    );
+    return response.data;
+  }
+
+  @override
   Future<Map<String, dynamic>> adminResetPassword({
     required Map<String, dynamic> data,
   }) async {

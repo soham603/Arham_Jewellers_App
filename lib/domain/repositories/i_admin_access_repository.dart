@@ -24,6 +24,9 @@ abstract class IAdminAccessRepository {
   Future<Map<String, dynamic>> toggleRetailer({
     required Map<String, dynamic> data,
   });
+  Future<Map<String, dynamic>> toggleShareAccess({
+    required Map<String, dynamic> data,
+  });
   Future<Map<String, dynamic>> adminResetPassword({
     required Map<String, dynamic> data,
   });

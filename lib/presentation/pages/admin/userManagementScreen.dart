@@ -728,6 +728,7 @@ class _UserDetailSheet extends StatefulWidget {
 
 class _UserDetailSheetState extends State<_UserDetailSheet> {
   late bool _isRetailer;
+  late bool _shareAccess;
   final _newPasswordController = TextEditingController();
   bool _obscureNewPassword = true;
 
@@ -735,6 +736,7 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
   void initState() {
     super.initState();
     _isRetailer = widget.user.isRetailer ?? false;
+    _shareAccess = widget.user.shareAccess ?? false;
   }
 
   @override
@@ -743,6 +745,10 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
     if (oldWidget.user.id == widget.user.id &&
         oldWidget.user.isRetailer != widget.user.isRetailer) {
       _isRetailer = widget.user.isRetailer ?? false;
+    }
+    if (oldWidget.user.id == widget.user.id &&
+        oldWidget.user.shareAccess != widget.user.shareAccess) {
+      _shareAccess = widget.user.shareAccess ?? false;
     }
   }
 
@@ -825,6 +831,15 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                       context,
                       children: [
                         _detailRow(context, Icons.badge_outlined, 'Role', user.role),
+                        _divider(context),
+                        _detailRow(
+                          context,
+                          Icons.ios_share_rounded,
+                          'Share Access',
+                          user.role.toUpperCase() == 'USER'
+                              ? (user.shareAccess == true ? 'Enabled' : 'Disabled')
+                              : 'Enabled (admin)',
+                        ),
                         _divider(context),
                         _detailRow(
                           context,
@@ -1227,6 +1242,20 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
 
           if (Get.find<AuthController>().user?.role == 'SUPERADMIN') ...[
             _sheetDivider(context),
+            if (widget.user.role.toUpperCase() == 'USER') ...[
+              _toggleRow(
+                context,
+                icon: Icons.ios_share_rounded,
+                title: 'Share Access',
+                subtitle: 'Allow bulk catalog sharing',
+                value: _shareAccess,
+                activeColor: AppColors.primaryGold,
+                isLoading: widget.controller.actionState == CurrentAppState.LOADING &&
+                    widget.controller.actioningId == widget.user.id,
+                onChanged: (val) => _confirmShareToggle(context, val),
+              ),
+              _sheetDivider(context),
+            ],
             _actionRow(
               context,
               icon: isActive
@@ -1954,6 +1983,80 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                     },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFD4AF37),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              child: widget.controller.actionState == CurrentAppState.LOADING
+                  ? const SizedBox(
+                      width: 16, height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    )
+                  : const Text('Confirm', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmShareToggle(BuildContext context, bool newValue) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: context.colorPalette.backgroundColor,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: AppColors.primaryGold.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.ios_share_rounded, color: AppColors.primaryGold, size: 20),
+            ),
+            SizedBox(width: context.getResponsiveSize(2)),
+            Text(
+              newValue ? 'Enable Share Access' : 'Disable Share Access',
+              style: TextStyle(
+                fontSize: context.getResponsiveSize(4),
+                fontWeight: FontWeight.w700,
+                color: AppColors.textDark,
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          newValue
+              ? 'Grant bulk catalog sharing to ${widget.user.displayName}?'
+              : 'Remove bulk catalog sharing from ${widget.user.displayName}?',
+          style: TextStyle(
+            fontSize: context.getResponsiveSize(3.8),
+            color: context.colorPalette.textColor,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text('Cancel', style: TextStyle(color: context.colorPalette.subTitleColor)),
+          ),
+          Obx(
+            () => ElevatedButton(
+              onPressed: widget.controller.actionState == CurrentAppState.LOADING
+                  ? null
+                  : () async {
+                      final ok = await widget.controller.toggleShareAccess(
+                        userId: widget.user.id,
+                        shareAccess: newValue,
+                      );
+                      if (ok) {
+                        setState(() => _shareAccess = newValue);
+                        if (dialogContext.mounted) {
+                          Navigator.of(dialogContext).pop();
+                        }
+                      }
+                    },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primaryGold,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
               child: widget.controller.actionState == CurrentAppState.LOADING

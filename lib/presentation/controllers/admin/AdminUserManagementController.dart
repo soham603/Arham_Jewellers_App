@@ -219,6 +219,18 @@ class AdminUserManagementController extends GetxController {
     );
   }
 
+  Future<bool> toggleShareAccess({
+    required String userId,
+    required bool shareAccess,
+  }) async {
+    return _handleAction(
+      userId: userId,
+      actionType: AdminAction.toggleShareAccess,
+      body: {'userId': userId, 'shareAccess': shareAccess},
+      actionLabel: shareAccess ? 'granted share access' : 'removed share access',
+    );
+  }
+
   Future<bool> adminResetPassword({
     required String userId,
     required String newPassword,
@@ -251,6 +263,9 @@ class AdminUserManagementController extends GetxController {
           break;
         case AdminAction.toggleRetailer:
           response = await _adminAccessRepo.toggleRetailer(data: body);
+          break;
+        case AdminAction.toggleShareAccess:
+          response = await _adminAccessRepo.toggleShareAccess(data: body);
           break;
         case AdminAction.resetPassword:
           response = await _adminAccessRepo.adminResetPassword(data: body);
@@ -311,5 +326,6 @@ enum AdminAction {
   createAdmin,
   removeAdmin,
   toggleRetailer,
+  toggleShareAccess,
   resetPassword,
 }

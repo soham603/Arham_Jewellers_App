@@ -87,6 +87,15 @@ class AuthRepository extends BaseRepository implements IAuthRepository {
   }
 
   @override
+  Future<({int statusCode, Map<String, dynamic> data})> getProfile() async {
+    final response = await dio.get(
+      ApiUrlConstants.USER_PROFILE,
+      options: Options(extra: {'requiresAuth': true}),
+    );
+    return (statusCode: response.statusCode ?? 0, data: response.data as Map<String, dynamic>);
+  }
+
+  @override
   Future<PaginatedResult<HandsetChangeRequestModel>> fetchHandsetRequests({
     Map<String, dynamic>? queryParams,
   }) async {

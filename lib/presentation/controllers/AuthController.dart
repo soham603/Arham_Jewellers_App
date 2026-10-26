@@ -48,6 +48,41 @@ class AuthController extends GetxController with WidgetsBindingObserver {
   bool get isAdmin => _isAdmin.value;
   RxBool get isAdminRx => _isAdmin;
 
+  bool get canShare => _isAdmin.value || (_user.value?.shareAccess ?? false);
+
+  bool _syncInFlight = false;
+
+  Future<void> syncProfile() async {
+    final currentUserId = _user.value?.id;
+    if (currentUserId == null) return;
+    if (_syncInFlight) return;
+    _syncInFlight = true;
+    try {
+      final response = await _authRepo.getProfile();
+      if (_user.value?.id != currentUserId) return;
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        final data = response.data['data'];
+        if (data is Map) {
+          final userJson = data['user'];
+          if (userJson is Map<String, dynamic>) {
+            final user = UserModel.fromJson(userJson);
+            _user.value = user;
+            await _safePersist(() => SessionManager().saveUserData(user));
+            final activeUser = _user.value;
+            if (activeUser == null) {
+              await _safePersist(() => SessionManager().clearUser());
+            } else if (activeUser.id != user.id) {
+              await _safePersist(() => SessionManager().saveUserData(activeUser));
+            }
+          }
+        }
+      }
+    } catch (e) {
+    } finally {
+      _syncInFlight = false;
+    }
+  }
+
   Future<String?> _getFcmTokenWithRetry() async {
     try {
       return await NotificationService()
@@ -91,6 +126,7 @@ class AuthController extends GetxController with WidgetsBindingObserver {
       if (isAccessExpired) {
         await baseHttpService.proactiveTokenRefresh();
       }
+      syncProfile();
       final userData = await SessionManager().getUserData();
       if (userData != null) {
         if (_isAdmin.value) {
@@ -110,6 +146,7 @@ class AuthController extends GetxController with WidgetsBindingObserver {
     if (userData != null) {
       _user.value = userData;
       _isAdmin.value = isAdminFlag;
+      syncProfile();
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (isAdminFlag) {
           await NotificationService().subscribeAdminTopics();

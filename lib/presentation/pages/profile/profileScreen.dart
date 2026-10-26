@@ -9,6 +9,7 @@ import 'package:ratnesh_gold_app/presentation/pages/admin/adminPanelScreen.dart'
 import 'package:ratnesh_gold_app/presentation/pages/admin/superAdminPanelScreen.dart';
 import 'package:ratnesh_gold_app/presentation/pages/ancillary/ancillary_page_screen.dart';
 import 'package:ratnesh_gold_app/presentation/pages/orders/my_orders_page.dart';
+import 'package:ratnesh_gold_app/presentation/pages/share/share_page.dart';
 import 'package:ratnesh_gold_app/presentation/pages/wishlist/wishlist_page.dart';
 import 'package:ratnesh_gold_app/presentation/controllers/wishlist_controller.dart';
 import 'package:ratnesh_gold_app/utils/ContextExtensions.dart';
@@ -57,6 +58,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!authController.isAdmin) {
         orderController.fetchUserOrders();
+        authController.syncProfile();
       }
     });
   }
@@ -471,6 +473,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                     SizedBox(height: context.heightPercent(2)),
 
+                    if (authController.user?.shareAccess == true) ...[
+                      _shareCatalogLink(context),
+                      SizedBox(height: context.heightPercent(2)),
+                    ],
+
                     Divider(color: Colors.grey.shade300),
 
                     SizedBox(height: context.heightPercent(2)),
@@ -627,6 +634,74 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _shareCatalogLink(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Get.to(() => const SharePage()),
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: context.getResponsiveSize(4),
+          vertical: context.heightPercent(1.5),
+        ),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.primaryGold.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                Icons.ios_share_rounded,
+                color: AppColors.primaryGold,
+                size: context.getResponsiveSize(5),
+              ),
+            ),
+            SizedBox(width: context.getResponsiveSize(3)),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Share Catalog',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: context.getResponsiveSize(4),
+                      color: AppColors.textDark,
+                    ),
+                  ),
+                  SizedBox(height: context.heightPercent(0.3)),
+                  Text(
+                    'Create and share catalog PDFs',
+                    style: TextStyle(
+                      color: AppColors.textMuted,
+                      fontSize: context.getResponsiveSize(3),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: AppColors.textMuted,
+              size: context.getResponsiveSize(5),
+            ),
+          ],
         ),
       ),
     );

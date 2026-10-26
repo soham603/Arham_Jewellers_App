@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:ratnesh_gold_app/core/constants/karat_constants.dart';
 import 'package:ratnesh_gold_app/core/widgets/nav_bar_spacer.dart';
+import 'package:ratnesh_gold_app/presentation/controllers/AuthController.dart';
 import 'package:ratnesh_gold_app/presentation/controllers/CategoryController.dart';
 import 'package:ratnesh_gold_app/presentation/controllers/share_controller.dart';
 import 'package:ratnesh_gold_app/presentation/pages/product/product_listing_page.dart';
@@ -42,31 +43,45 @@ class _SharePageState extends State<SharePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.colorPalette.backgroundColor,
-      appBar: AppBar(
-        title: Text(
-          'Share',
-          style: TextStyle(
-            fontSize: context.getResponsiveSize(4.5),
-            fontWeight: FontWeight.w700,
-            color: context.colorPalette.goldDeep,
+    final authController =
+        Get.isRegistered<AuthController>() ? Get.find<AuthController>() : null;
+    return Obx(() {
+      final canShare = authController?.canShare ?? false;
+      if (!canShare) {
+        return Scaffold(
+          backgroundColor: context.colorPalette.backgroundColor,
+          appBar: AppBar(title: const Text('Share')),
+          body: const Center(
+            child: Text('Share access is not enabled for this account.'),
           ),
-        ),
-        centerTitle: true,
+        );
+      }
+      return Scaffold(
         backgroundColor: context.colorPalette.backgroundColor,
-        elevation: 0,
-        scrolledUnderElevation: 1,
-      ),
-      body: Column(
-        children: [
-          _buildKaratRow(context),
-          _buildBackButton(context),
-          Expanded(child: _buildCategoryBody(context)),
-        ],
-      ),
-      bottomNavigationBar: _buildShareBar(context),
-    );
+        appBar: AppBar(
+          title: Text(
+            'Share',
+            style: TextStyle(
+              fontSize: context.getResponsiveSize(4.5),
+              fontWeight: FontWeight.w700,
+              color: context.colorPalette.goldDeep,
+            ),
+          ),
+          centerTitle: true,
+          backgroundColor: context.colorPalette.backgroundColor,
+          elevation: 0,
+          scrolledUnderElevation: 1,
+        ),
+        body: Column(
+          children: [
+            _buildKaratRow(context),
+            _buildBackButton(context),
+            Expanded(child: _buildCategoryBody(context)),
+          ],
+        ),
+        bottomNavigationBar: _buildShareBar(context),
+      );
+    });
   }
 
   Widget _buildKaratRow(BuildContext context) {

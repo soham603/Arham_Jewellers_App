@@ -19,6 +19,7 @@ class UserSearchModel {
   final String? uuid;
   final bool? isRetailer;
   final String? forgotPasswordStatus;
+  final bool? shareAccess;
 
   String get displayName {
     final party = companyName?.trim();
@@ -53,6 +54,7 @@ class UserSearchModel {
     this.uuid,
     this.isRetailer,
     this.forgotPasswordStatus,
+    this.shareAccess,
   });
 
   factory UserSearchModel.fromJson(Map<String, dynamic> json) {
@@ -83,6 +85,7 @@ class UserSearchModel {
       uuid: json['uuid'],
       isRetailer: json['retailUser'] ?? false,
       forgotPasswordStatus: json['forgotPasswordStatus'],
+      shareAccess: json['shareAccess'] ?? false,
     );
   }
 
@@ -106,6 +109,7 @@ class UserSearchModel {
       'uuid': uuid,
       'retailUser': isRetailer,
       'forgotPasswordStatus': forgotPasswordStatus,
+      'shareAccess': shareAccess,
     };
   }
 
@@ -128,6 +132,7 @@ class UserSearchModel {
     String? uuid,
     bool? isRetailer,
     String? forgotPasswordStatus,
+    bool? shareAccess,
   }) {
     return UserSearchModel(
       id: id ?? this.id,
@@ -148,6 +153,7 @@ class UserSearchModel {
       uuid: uuid ?? this.uuid,
       isRetailer: isRetailer ?? this.isRetailer,
       forgotPasswordStatus: forgotPasswordStatus ?? this.forgotPasswordStatus,
+      shareAccess: shareAccess ?? this.shareAccess,
     );
   }
 }

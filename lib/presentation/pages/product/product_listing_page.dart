@@ -70,6 +70,7 @@ class _ProductListingPageState extends State<ProductListingPage> {
   bool get _isSelectMode =>
       _isSelectModeEnabled || _selectedProductIds.isNotEmpty;
   bool get _isAdmin => Get.find<AuthController>().isAdmin;
+  bool get _canShare => _isAdmin || (Get.find<AuthController>().user?.shareAccess ?? false);
   bool get _isRetailer => Get.find<AuthController>().user?.isRetailer == true;
 
   bool _isLoadingMore = false;
@@ -459,7 +460,7 @@ class _ProductListingPageState extends State<ProductListingPage> {
       Get.find<GoldRateController>().enableAutoFetchOnInit();
     }
 
-    if (widget.startInSelectMode && _isMultiCategory && _isAdmin) {
+    if (widget.startInSelectMode && _isMultiCategory && _canShare) {
       _isSelectModeEnabled = true;
     }
 
@@ -881,7 +882,7 @@ class _ProductListingPageState extends State<ProductListingPage> {
                                   ),
                                 );
                               },
-                        onLongPress: _isAdmin
+                        onLongPress: _canShare
                             ? () => _toggleSelection(product.id)
                             : null,
                       );
@@ -941,7 +942,7 @@ class _ProductListingPageState extends State<ProductListingPage> {
                                         ),
                                       );
                                     },
-                              onLongPress: _isAdmin
+                              onLongPress: _canShare
                                   ? () => _toggleSelection(product.id)
                                   : null,
                             );
@@ -1027,7 +1028,7 @@ class _ProductListingPageState extends State<ProductListingPage> {
                                       ),
                                     );
                                   },
-                            onLongPress: _isAdmin
+                            onLongPress: _canShare
                                 ? () => _toggleSelection(product.id)
                                 : null,
                           );
@@ -2109,7 +2110,7 @@ class _ProductListingPageState extends State<ProductListingPage> {
                   );
                 },
               ),
-              if (_isAdmin && !kIsWeb) ...[
+              if (_canShare && !kIsWeb) ...[
                 const SizedBox(height: 10),
                 _shareOptionTile(
                   ctx,
