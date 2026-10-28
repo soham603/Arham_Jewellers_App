@@ -28,6 +28,11 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>whatsapp</string>
+		<string>whatsapp-business</string>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>We use the camera to scan barcodes.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

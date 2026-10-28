@@ -1192,6 +1192,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     BuildContext context,
     ProductModel product,
   ) async {
+    final shareOrigin = ShareService.shareOriginOf(context);
     final packages = await ShareService.getAvailableWhatsAppPackages();
     if (packages.isEmpty) {
       if (mounted) ToastUtils.showError('WhatsApp is not installed');
@@ -1249,6 +1250,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
         packageName: selectedPackage,
         progress: progress,
         cancelled: cancelled,
+        sharePositionOrigin: shareOrigin,
       );
 
       if (!cancelled.value) {
@@ -1258,9 +1260,10 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
 
       if (!result.success && !cancelled.value && mounted) {
         if (result.filePath != null) {
-          await Share.shareXFiles(
+          await ShareService.shareFiles(
             [XFile(result.filePath!, name: result.fileName)],
             text: message,
+            sharePositionOrigin: shareOrigin,
           );
         } else {
           await WhatsAppUtil.launchWhatsApp(

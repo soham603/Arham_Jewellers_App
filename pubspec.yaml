@@ -49,7 +49,10 @@ dependencies:
   html_editor_enhanced: ^2.7.1
   mobile_scanner: ^7.2.0
   flutter_html: ^3.0.0
-  share_plus: ^10.1.4
+  # Stay on the 12.x line: share_plus >=13 pins win32 ^6.0.0, which conflicts
+  # with flutter_secure_storage 9.x (win32 ^5.0.0). 12.0.2 already carries the
+  # iOS 26 sharePositionOrigin fix; iPad anchoring is handled in ShareService.
+  share_plus: ^12.0.2
   pdf: ^3.12.0
   path_provider: ^2.1.5
   fl_chart: ^0.70.2

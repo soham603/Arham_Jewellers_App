@@ -582,6 +582,7 @@ class _CartPageState extends State<CartPage> {
     List<ProductModel> products,
     List<int> quantities,
   ) async {
+    final shareOrigin = ShareService.shareOriginOf(context);
     final packages = await ShareService.getAvailableWhatsAppPackages();
     if (packages.isEmpty) {
       if (mounted) ToastUtils.showError('WhatsApp is not installed');
@@ -625,6 +626,7 @@ class _CartPageState extends State<CartPage> {
         packageName: selectedPackage,
         progress: progress,
         cancelled: cancelled,
+        sharePositionOrigin: shareOrigin,
       );
 
       if (!cancelled.value) {
@@ -634,9 +636,10 @@ class _CartPageState extends State<CartPage> {
 
       if (!result.success && !cancelled.value && mounted) {
         if (result.filePath != null) {
-          await Share.shareXFiles(
+          await ShareService.shareFiles(
             [XFile(result.filePath!, name: result.fileName)],
             text: message,
+            sharePositionOrigin: shareOrigin,
           );
         } else {
           await WhatsAppUtil.launchWhatsApp(

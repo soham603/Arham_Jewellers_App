@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:image/image.dart' as img;
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
@@ -43,6 +44,73 @@ class ShareService {
     connectTimeout: const Duration(seconds: 15),
     receiveTimeout: const Duration(seconds: 15),
   ));
+
+  // iOS 26 validates sharePositionOrigin on iPhones too (not just iPad). Any
+  // share_plus call without a non-zero, in-bounds rect fails with
+  // "sharePositionOrigin: argument must be set" and never opens the sheet,
+  // which the old code silently swallowed. Always pass the tapped widget's
+  // rect via `shareOriginOf`, or rely on this in-view fallback.
+  static Rect shareOriginOf(BuildContext context) {
+    final bounds = _screenBounds();
+    final renderObject = context.findRenderObject();
+    if (renderObject is RenderBox && renderObject.hasSize) {
+      final rect = renderObject.localToGlobal(Offset.zero) & renderObject.size;
+      // iPad rejects a rect that is not fully inside the source view, so clamp
+      // partially off-screen widgets instead of passing them through.
+      final clamped = rect.intersect(bounds);
+      if (!clamped.isEmpty) return clamped;
+    }
+    return Rect.fromCenter(
+      center: bounds.center,
+      width: 1,
+      height: 1,
+    );
+  }
+
+  static Rect _screenBounds() {
+    final views = WidgetsBinding.instance.platformDispatcher.views;
+    if (views.isEmpty) return const Rect.fromLTWH(0, 0, 1, 1);
+    final size = views.first.physicalSize / views.first.devicePixelRatio;
+    if (size.isEmpty) return const Rect.fromLTWH(0, 0, 1, 1);
+    return Offset.zero & size;
+  }
+
+  static Rect _fallbackShareOrigin() {
+    final bounds = _screenBounds();
+    return Rect.fromCenter(
+      center: bounds.center,
+      width: 1,
+      height: 1,
+    );
+  }
+
+  static Future<ShareResult> shareFiles(
+    List<XFile> files, {
+    String? subject,
+    String? text,
+    Rect? sharePositionOrigin,
+  }) {
+    return SharePlus.instance.share(
+      ShareParams(
+        files: files,
+        subject: subject,
+        text: text,
+        sharePositionOrigin: sharePositionOrigin ?? _fallbackShareOrigin(),
+      ),
+    );
+  }
+
+  // Share extensions (Mail, Files, cloud apps) may still read the file after
+  // the sheet closes, so never delete synchronously after the await.
+  static void _scheduleCleanup(Iterable<File> files) {
+    Future.delayed(const Duration(seconds: 60), () async {
+      for (final file in files) {
+        try {
+          await file.delete();
+        } catch (_) {}
+      }
+    });
+  }
 
   static Future<Uint8List> _loadLogoBytes(String path) async {
     final data = await rootBundle.load(path);
@@ -246,6 +314,7 @@ class ShareService {
     bool compressImages = true,
     ValueNotifier<bool>? cancelled,
     ValueNotifier<double>? progress,
+    Rect? sharePositionOrigin,
   }) async {
     final imageBytesList = await _downloadAndCompressAllImages(
       products: products,
@@ -277,17 +346,14 @@ class ShareService {
 
       final shareText = caption == null || caption.trim().isEmpty ? null : caption.trim();
 
-      await Share.shareXFiles(
+      await shareFiles(
         files,
         subject: _brandName,
         text: shareText,
+        sharePositionOrigin: sharePositionOrigin,
       );
     } finally {
-      for (final file in files) {
-        try {
-          await File(file.path).delete();
-        } catch (_) {}
-      }
+      _scheduleCleanup(files.map((file) => File(file.path)));
     }
   }
 
@@ -363,6 +429,7 @@ class ShareService {
     bool compressImages = true,
     ValueNotifier<bool>? cancelled,
     ValueNotifier<double>? progress,
+    Rect? sharePositionOrigin,
   }) async {
     final imageBytesList = await _downloadAndCompressAllImages(
       products: products,
@@ -411,15 +478,14 @@ class ShareService {
     try {
       if (cancelled?.value == true) return;
 
-      await Share.shareXFiles(
+      await shareFiles(
         [XFile(file.path, name: shareFileName)],
         subject: '$_brandName - Product Catalog',
         text: _buildShareText(filterInfo, title: title),
+        sharePositionOrigin: sharePositionOrigin,
       );
     } finally {
-      try {
-        await file.delete();
-      } catch (_) {}
+      _scheduleCleanup([file]);
     }
   }
 
@@ -431,6 +497,7 @@ class ShareService {
     bool compressImages = true,
     ValueNotifier<bool>? cancelled,
     ValueNotifier<double>? progress,
+    Rect? sharePositionOrigin,
   }) async {
     final products = await fetchProductsForCategories(categoryIds);
     if (products.isEmpty) return;
@@ -443,6 +510,7 @@ class ShareService {
       compressImages: compressImages,
       cancelled: cancelled,
       progress: progress,
+      sharePositionOrigin: sharePositionOrigin,
     );
   }
 
@@ -454,6 +522,7 @@ class ShareService {
     bool compressImages = true,
     ValueNotifier<bool>? cancelled,
     ValueNotifier<double>? progress,
+    Rect? sharePositionOrigin,
   }) async {
     final products = await fetchProductsForCategories(categoryIds);
     if (products.isEmpty) return;
@@ -466,6 +535,7 @@ class ShareService {
       compressImages: compressImages,
       cancelled: cancelled,
       progress: progress,
+      sharePositionOrigin: sharePositionOrigin,
     );
   }
 
@@ -540,14 +610,23 @@ class ShareService {
 
   static const MethodChannel _channel = MethodChannel('com.shreearhamgold.ratneshgold/file_saver');
 
+  static const String _iosShareSheetTarget = 'ios-share-sheet';
+
   static Future<List<String>> getAvailableWhatsAppPackages() async {
+    if (kIsWeb) return const [];
+    // iOS has no per-package intent targeting, so the native channel (Android
+    // only) reports nothing and every WhatsApp flow used to abort with
+    // "WhatsApp is not installed". Report a single synthetic target instead:
+    // the WhatsApp iOS branch hands the PDF to the system share sheet.
+    if (Platform.isIOS) return const [_iosShareSheetTarget];
+    if (!Platform.isAndroid) return const [];
     try {
       final result = await _channel.invokeMethod('getAvailableWhatsAppPackages');
       if (result is List) {
         return result.map((e) => e.toString()).toList();
       }
       return [];
-    } catch (e) {
+    } catch (_) {
       return [];
     }
   }
@@ -580,6 +659,7 @@ class ShareService {
     String? packageName,
     ValueNotifier<double>? progress,
     ValueNotifier<bool>? cancelled,
+    Rect? sharePositionOrigin,
   }) async {
     progress?.value = 0.0;
 
@@ -674,9 +754,10 @@ class ShareService {
           fileName: fileName,
         );
       } else {
-        await Share.shareXFiles(
+        await shareFiles(
           [XFile(file.path, name: fileName)],
           text: message,
+          sharePositionOrigin: sharePositionOrigin,
         );
         progress?.value = 1.0;
         return const ShareToWhatsAppResult(success: true);
@@ -759,6 +840,7 @@ class ShareService {
     String? packageName,
     ValueNotifier<double>? progress,
     ValueNotifier<bool>? cancelled,
+    Rect? sharePositionOrigin,
   }) async {
     progress?.value = 0.0;
 
@@ -867,9 +949,10 @@ class ShareService {
           fileName: fileName,
         );
       } else {
-        await Share.shareXFiles(
+        await shareFiles(
           [XFile(file.path, name: fileName)],
           text: message,
+          sharePositionOrigin: sharePositionOrigin,
         );
         progress?.value = 1.0;
         return const ShareToWhatsAppResult(success: true);
@@ -897,6 +980,7 @@ class ShareService {
     String? packageName,
     ValueNotifier<double>? progress,
     ValueNotifier<bool>? cancelled,
+    Rect? sharePositionOrigin,
   }) async {
     progress?.value = 0.0;
 
@@ -979,9 +1063,10 @@ class ShareService {
           fileName: fileName,
         );
       } else {
-        await Share.shareXFiles(
+        await shareFiles(
           [XFile(file.path, name: fileName)],
           text: message,
+          sharePositionOrigin: sharePositionOrigin,
         );
         progress?.value = 1.0;
         return const ShareToWhatsAppResult(success: true);
@@ -1002,6 +1087,7 @@ class ShareService {
   static Future<bool?> shareCustomOrderAsPdf({
     required AdminOrderModel order,
     ValueNotifier<double>? progress,
+    Rect? sharePositionOrigin,
   }) async {
     try {
     final cacheKey = 'custom_order:${order.id}:${order.updatedAt.millisecondsSinceEpoch}';
@@ -1077,17 +1163,16 @@ class ShareService {
     progress?.value = 0.95;
 
     try {
-      await Share.shareXFiles(
+      await shareFiles(
         [XFile(file.path, name: 'Custom Order $displayId.pdf')],
         subject: '$_brandName - Custom Order $displayId',
         text: '$_brandName\n$_brandSubtitle\n\nCustom Order #$displayId',
+        sharePositionOrigin: sharePositionOrigin,
       );
       progress?.value = 1.0;
       return true;
     } finally {
-      try {
-        await file.delete();
-      } catch (_) {}
+      _scheduleCleanup([file]);
     }
     } catch (e) {
       return false;
@@ -1119,6 +1204,7 @@ class ShareService {
     required AdminOrderModel order,
     String? caption,
     ValueNotifier<double>? progress,
+    Rect? sharePositionOrigin,
   }) async {
     try {
     progress?.value = 0.1;
@@ -1189,19 +1275,16 @@ class ShareService {
 
       final shareText = caption == null || caption.trim().isEmpty ? null : caption.trim();
 
-      await Share.shareXFiles(
+      await shareFiles(
         files,
         subject: '$_brandName - Custom Order',
         text: shareText,
+        sharePositionOrigin: sharePositionOrigin,
       );
       progress?.value = 1.0;
       return true;
     } finally {
-      for (final file in files) {
-        try {
-          await File(file.path).delete();
-        } catch (_) {}
-      }
+      _scheduleCleanup(files.map((file) => File(file.path)));
     }
     } catch (e) {
       return false;

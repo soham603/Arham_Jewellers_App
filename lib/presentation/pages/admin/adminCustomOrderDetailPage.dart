@@ -792,6 +792,7 @@ class _AdminCustomOrderDetailPageState extends State<AdminCustomOrderDetailPage>
       order: widget.order,
       caption: caption,
       progress: progress,
+      sharePositionOrigin: ShareService.shareOriginOf(context),
     );
 
     if (mounted) Navigator.of(context).pop();
@@ -828,6 +829,7 @@ class _AdminCustomOrderDetailPageState extends State<AdminCustomOrderDetailPage>
     final success = await ShareService.shareCustomOrderAsPdf(
       order: widget.order,
       progress: progress,
+      sharePositionOrigin: ShareService.shareOriginOf(context),
     );
 
     if (mounted) Navigator.of(context).pop();

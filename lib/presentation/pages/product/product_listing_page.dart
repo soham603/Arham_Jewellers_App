@@ -2337,6 +2337,7 @@ class _ProductListingPageState extends State<ProductListingPage> {
     String? caption,
     bool compressImages = true,
   }) {
+    final shareOrigin = ShareService.shareOriginOf(context);
     final products = _getSelectedProducts();
     if (products.isEmpty) return;
 
@@ -2360,6 +2361,7 @@ class _ProductListingPageState extends State<ProductListingPage> {
       compressImages: compressImages,
       cancelled: cancelled,
       progress: progress,
+      sharePositionOrigin: shareOrigin,
     ).whenComplete(() {
       if (mounted && !cancelled.value) Navigator.of(context).pop();
       if (!cancelled.value) _clearSelection();
@@ -2415,6 +2417,7 @@ class _ProductListingPageState extends State<ProductListingPage> {
     int productsPerPage = 1,
     bool compressImages = true,
   }) {
+    final shareOrigin = ShareService.shareOriginOf(context);
     final products = _getSelectedProducts();
     if (products.isEmpty) return;
 
@@ -2438,6 +2441,7 @@ class _ProductListingPageState extends State<ProductListingPage> {
       compressImages: compressImages,
       cancelled: cancelled,
       progress: progress,
+      sharePositionOrigin: shareOrigin,
     ).whenComplete(() {
       if (mounted && !cancelled.value) Navigator.of(context).pop();
       if (!cancelled.value) _clearSelection();
