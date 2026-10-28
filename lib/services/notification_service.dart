@@ -208,6 +208,21 @@ class NotificationService {
     } catch (e) {}
   }
 
+  Future<void> _waitForApnsToken() async {
+    if (defaultTargetPlatform != TargetPlatform.iOS || _messaging == null) {
+      return;
+    }
+
+    final deadline = DateTime.now().add(const Duration(seconds: 6));
+    while (DateTime.now().isBefore(deadline)) {
+      try {
+        final apnsToken = await _messaging!.getAPNSToken();
+        if (apnsToken != null && apnsToken.isNotEmpty) return;
+      } catch (e) {}
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+  }
+
   Future<void> _getFcmToken() async {
     if (_messaging == null) {
       return;
@@ -225,6 +240,8 @@ class NotificationService {
       _listenForTokenRefresh();
       return;
     }
+
+    await _waitForApnsToken();
 
     String? fresh;
     for (var attempt = 0; attempt < 3; attempt++) {
@@ -428,6 +445,7 @@ class NotificationService {
     if (_fcmToken != null && _fcmToken!.isNotEmpty) {
       return _fcmToken;
     }
+    await _waitForApnsToken();
     for (var attempt = 0; attempt < maxRetries; attempt++) {
       if (_messaging == null) {
         return null;
@@ -455,6 +473,8 @@ class NotificationService {
     if (_messaging == null) {
       return null;
     }
+
+    await _waitForApnsToken();
 
     try {
       _fcmToken = await _messaging!.getToken();

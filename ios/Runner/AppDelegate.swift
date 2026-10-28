@@ -82,26 +82,14 @@ import UserNotifications
   }
   
   // MARK: - UNUserNotificationCenterDelegate
-  
-  // Handle notifications when app is in foreground
-  override func userNotificationCenter(
-    _ center: UNUserNotificationCenter,
-    willPresent notification: UNNotification,
-    withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
-  ) {
-    // Show notification even when app is in foreground
-    completionHandler([.banner, .badge, .sound])
-  }
-  
-  // Handle notification tap when app is in background or terminated
-  override func userNotificationCenter(
-    _ center: UNUserNotificationCenter,
-    didReceive response: UNNotificationResponse,
-    withCompletionHandler completionHandler: @escaping () -> Void
-  ) {
-    // The firebase_messaging plugin handles notification tap routing
-    completionHandler()
-  }
+
+  // Gotcha: do NOT override `userNotificationCenter(_:willPresent:...)` or
+  // `userNotificationCenter(_:didReceive:...)` here. FlutterAppDelegate forwards
+  // both to the firebase_messaging plugin; overriding them without calling
+  // `super` swallowed `onMessage` / `onMessageOpenedApp` on iOS, so in-app
+  // notification refresh and tap deep links silently did nothing. Foreground
+  // display is handled by NotificationService's local notification (same as
+  // Android), so the plugin's "present nothing" default is what we want.
 
   // MARK: - Helper Methods
   
