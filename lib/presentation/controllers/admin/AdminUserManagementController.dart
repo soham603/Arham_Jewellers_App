@@ -46,6 +46,7 @@ class AdminUserManagementController extends GetxController {
   String get actioningId => _actioningId.value;
 
   Timer? _debounce;
+  int _requestSeq = 0;
 
   @override
   void onInit() {
@@ -62,6 +63,7 @@ class AdminUserManagementController extends GetxController {
   Future<void> fetchUsers({bool isPagination = false}) async {
     if (!_hasMore && isPagination) return;
 
+    final requestSeq = ++_requestSeq;
     _state.value = CurrentAppState.LOADING;
     if (!isPagination) {
       _page = 1;
@@ -73,6 +75,10 @@ class AdminUserManagementController extends GetxController {
         'page': _page,
         'limit': _pageLimit,
       };
+
+      if (_activeFilter.value != 'ALL') {
+        queryParams['role'] = _activeFilter.value;
+      }
 
       if (_searchQuery.value.trim().isNotEmpty) {
         switch (_searchMode.value) {
@@ -92,6 +98,8 @@ class AdminUserManagementController extends GetxController {
         queryParams: queryParams,
       );
 
+      if (requestSeq != _requestSeq) return;
+
       if (isPagination) {
         _users.addAll(result.items);
       } else {
@@ -101,13 +109,14 @@ class AdminUserManagementController extends GetxController {
       _total.value = result.total;
 
       if (result.items.length < _pageLimit) {
-          _hasMore = false;
-        } else {
-          _page++;
-        }
+        _hasMore = false;
+      } else {
+        _page++;
+      }
 
-        _state.value = CurrentAppState.SUCCESS;
+      _state.value = CurrentAppState.SUCCESS;
     } catch (e, st) {
+      if (requestSeq != _requestSeq) return;
       _state.value = CurrentAppState.ERROR;
       _error.value = e.toString();
     }
@@ -141,21 +150,12 @@ class AdminUserManagementController extends GetxController {
   void setFilter(String filter) {
     if (_activeFilter.value == filter) return;
     _activeFilter.value = filter;
+    _debounce?.cancel();
+    _users.clear();
+    fetchUsers();
   }
 
-  List<UserSearchModel> get filteredUsers {
-    if (_activeFilter.value == 'ALL') return _users;
-    if (_activeFilter.value == 'ADMIN') {
-      return _users.where((u) {
-        final r = u.role.toUpperCase();
-        return r == 'SUPERADMIN' || r == 'ADMIN';
-      }).toList();
-    }
-    if (_activeFilter.value == 'RETAILER') {
-      return _users.where((u) => u.isRetailer == true).toList();
-    }
-    return _users.where((u) => u.role.toUpperCase() == _activeFilter.value.toUpperCase()).toList();
-  }
+  List<UserSearchModel> get filteredUsers => _users;
 
   Future<void> loadMore() async {
     if (!_hasMore || _state.value == CurrentAppState.LOADING) return;

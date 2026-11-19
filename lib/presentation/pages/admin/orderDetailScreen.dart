@@ -488,6 +488,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
   Widget _buildUserDetails(BuildContext context, AdminOrderModel order) {
     final user = order.user;
+    final partyName = user.companyName.trim();
+    final contactName = user.name.trim();
+    final showParty = partyName.isNotEmpty && partyName != contactName;
 
     return Container(
       width: double.infinity,
@@ -515,10 +518,19 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             ),
           ),
           SizedBox(height: context.heightPercent(1.5)),
+          if (showParty) ...[
+            _detailRow(
+              context,
+              icon: Icons.business_rounded,
+              label: "Party Name",
+              value: user.companyName,
+            ),
+            SizedBox(height: context.heightPercent(1)),
+          ],
           _detailRow(
             context,
             icon: Icons.person_rounded,
-            label: "Name",
+            label: "Contact Person",
             value: user.name,
           ),
           SizedBox(height: context.heightPercent(1)),
@@ -528,15 +540,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             label: "Phone",
             value: user.phoneNumber,
           ),
-          if (user.companyName.isNotEmpty) ...[
-            SizedBox(height: context.heightPercent(1)),
-            _detailRow(
-              context,
-              icon: Icons.business_rounded,
-              label: "Company",
-              value: user.companyName,
-            ),
-          ],
           if (user.city.isNotEmpty) ...[
             SizedBox(height: context.heightPercent(1)),
             _detailRow(

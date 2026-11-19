@@ -87,6 +87,30 @@ class AuthRepository extends BaseRepository implements IAuthRepository {
   }
 
   @override
+  Future<({int statusCode, Map<String, dynamic> data})> editProfile({
+    String? name,
+    String? email,
+    String? area,
+    String? city,
+    String? pincode,
+    String? gstNumber,
+  }) async {
+    final response = await dio.put(
+      ApiUrlConstants.EDIT_PROFILE,
+      options: Options(extra: {'requiresAuth': true}),
+      data: {
+        if (name != null) 'name': name,
+        if (email != null) 'email': email,
+        if (area != null) 'area': area,
+        if (city != null) 'city': city,
+        if (pincode != null) 'pincode': pincode,
+        if (gstNumber != null) 'gstNumber': gstNumber,
+      },
+    );
+    return (statusCode: response.statusCode ?? 0, data: response.data as Map<String, dynamic>);
+  }
+
+  @override
   Future<({int statusCode, Map<String, dynamic> data})> getProfile() async {
     final response = await dio.get(
       ApiUrlConstants.USER_PROFILE,

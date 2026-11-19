@@ -103,6 +103,9 @@ class _SplashPageState extends State<SplashPage>
     } catch (e) {
       targetRoute = AppRoutes.login;
     }
+    if (baseHttpService.deviceChangeRequired) {
+      targetRoute = AppRoutes.changeHandset;
+    }
     Get.offNamed(targetRoute);
   }
 
@@ -128,7 +131,10 @@ class _SplashPageState extends State<SplashPage>
 
       if (refreshExpiry != null && now < refreshExpiry) {
         final refreshed = await baseHttpService.proactiveTokenRefresh();
-        return refreshed ? AppRoutes.home : AppRoutes.login;
+        if (refreshed) return AppRoutes.home;
+        return baseHttpService.deviceChangeRequired
+            ? AppRoutes.changeHandset
+            : AppRoutes.login;
       }
 
       return AppRoutes.login;

@@ -1,16 +1,19 @@
 class AccessRequestRef {
-
   final String id;
   final String status;
   final DateTime requestedAt;
   final DateTime? approvedTill;
+  final String? rejectionReason;
   final DateTime createdAt;
+
+  bool get isPending => status.toUpperCase() == 'PENDING';
 
   AccessRequestRef({
     required this.id,
     required this.status,
     required this.requestedAt,
     this.approvedTill,
+    this.rejectionReason,
     required this.createdAt,
   });
 
@@ -24,6 +27,7 @@ class AccessRequestRef {
       approvedTill: json['approvedTill'] != null
           ? DateTime.parse(json['approvedTill'])
           : null,
+      rejectionReason: json['rejectionReason'],
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'])
           : DateTime.now(),
@@ -36,6 +40,7 @@ class AccessRequestRef {
       'status': status,
       'requestedAt': requestedAt.toIso8601String(),
       'approvedTill': approvedTill?.toIso8601String(),
+      'rejectionReason': rejectionReason,
       'createdAt': createdAt.toIso8601String(),
     };
   }
@@ -45,6 +50,7 @@ class AccessRequestRef {
     String? status,
     DateTime? requestedAt,
     DateTime? approvedTill,
+    String? rejectionReason,
     DateTime? createdAt,
   }) {
     return AccessRequestRef(
@@ -52,6 +58,7 @@ class AccessRequestRef {
       status: status ?? this.status,
       requestedAt: requestedAt ?? this.requestedAt,
       approvedTill: approvedTill ?? this.approvedTill,
+      rejectionReason: rejectionReason ?? this.rejectionReason,
       createdAt: createdAt ?? this.createdAt,
     );
   }

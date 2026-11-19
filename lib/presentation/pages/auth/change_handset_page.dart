@@ -7,6 +7,7 @@ import 'package:ratnesh_gold_app/services/deviceIdService.dart';
 import 'package:ratnesh_gold_app/utils/ContextExtensions.dart';
 
 import 'package:ratnesh_gold_app/core/constants/ApiUrlConstants.dart';
+import '../../../app/routes/app_routes.dart';
 import '../../../core/constants/admin_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/animated_text_field.dart';
@@ -55,6 +56,14 @@ class _ChangeHandsetPageState extends State<ChangeHandsetPage> {
     super.dispose();
   }
 
+  void _closePage() {
+    if (Get.key.currentState?.canPop() ?? false) {
+      Get.back();
+    } else {
+      Get.offAllNamed(AppRoutes.login);
+    }
+  }
+
   Future<void> _launchWhatsApp() async {
     final phone = await AdminConstants.adminPhoneAsync;
     await WhatsAppUtil.launchWhatsApp(
@@ -77,7 +86,7 @@ class _ChangeHandsetPageState extends State<ChangeHandsetPage> {
             color: AppColors.textDark,
             size: context.getResponsiveSize(5),
           ),
-          onPressed: () => Get.back(),
+          onPressed: () => _closePage(),
         ),
       ),
       body: GestureDetector(
@@ -268,7 +277,7 @@ class _ChangeHandsetPageState extends State<ChangeHandsetPage> {
                                             "Handset change request submitted. Please wait for admin approval.",
                                       );
                                       await Future.delayed(const Duration(seconds: 2));
-                                      if (mounted) Get.back();
+                                      if (mounted) _closePage();
                                     } else {
                                       ToastUtils.showError(
                                         

@@ -22,12 +22,14 @@ class ApproveOrdersScreen extends StatefulWidget {
   State<ApproveOrdersScreen> createState() => _ApproveOrdersScreenState();
 }
 
-class _ApproveOrdersScreenState extends State<ApproveOrdersScreen> {
+class _ApproveOrdersScreenState extends State<ApproveOrdersScreen>
+    with WidgetsBindingObserver {
   late final AdminOrderController controller;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
 
     controller = Get.isRegistered<AdminOrderController>()
         ? Get.find<AdminOrderController>()
@@ -35,6 +37,23 @@ class _ApproveOrdersScreenState extends State<ApproveOrdersScreen> {
 
     if (!Get.isRegistered<CraftsmanController>()) {
       Get.put(CraftsmanController(), permanent: true);
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) controller.fetchOrders();
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      controller.fetchOrders();
     }
   }
 
@@ -82,152 +101,189 @@ class _ApproveOrdersScreenState extends State<ApproveOrdersScreen> {
                     fontSize: context.getResponsiveSize(4.3),
                   ),
                 ),
+                SizedBox(height: context.heightPercent(2)),
+                ElevatedButton(
+                  onPressed: controller.fetchOrders,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primaryGold,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: context.getResponsiveSize(8),
+                      vertical: context.heightPercent(1.4),
+                    ),
+                  ),
+                  child: Text(
+                    "Retry",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: context.getResponsiveSize(3.8),
+                    ),
+                  ),
+                ),
               ],
             ),
           );
         }
 
-        return SingleChildScrollView(
-          padding: EdgeInsets.all(context.getResponsiveSize(4)),
-          child: Column(
-            children: [
-              SearchBarWidget(
-                controller: controller.searchController,
-                onChanged: controller.onSearchChanged,
-                outerBackgroundColor: Colors.transparent,
-                hintText: "Search phone",
-                onClear: () {
-                  controller.searchController.clear();
-                  controller.onSearchChanged("");
-                },
-              ),
+        return RefreshIndicator(
+          onRefresh: () => controller.fetchOrders(),
+          color: AppColors.primaryGold,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.all(context.getResponsiveSize(4)),
+            child: Column(
+              children: [
+                SearchBarWidget(
+                  controller: controller.searchController,
+                  onChanged: controller.onSearchChanged,
+                  outerBackgroundColor: Colors.transparent,
+                  hintText: "Search phone",
+                  onClear: () {
+                    controller.searchController.clear();
+                    controller.onSearchChanged("");
+                  },
+                ),
 
-              SizedBox(height: context.heightPercent(1.5)),
+                SizedBox(height: context.heightPercent(1.5)),
 
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Obx(() {
-                    return Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: context.getResponsiveSize(3),
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFE7DED2)),
-                      ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String>(
-                          value: controller.selectedStatus.value,
-                          isDense: true,
-                          icon: Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textMuted, size: context.getResponsiveSize(5)),
-                          style: TextStyle(
-                            fontSize: context.getResponsiveSize(3.3),
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textDark,
-                          ),
-                          items: orderStatuses
-                              .map((s) => DropdownMenuItem(value: s.$1, child: Text(s.$2)))
-                              .toList(),
-                          onChanged: (val) {
-                            if (val != null) controller.changeStatus(val);
-                          },
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Obx(() {
+                      return Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: context.getResponsiveSize(3),
                         ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFFE7DED2)),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            value: controller.selectedStatus.value,
+                            isDense: true,
+                            icon: Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              color: AppColors.textMuted,
+                              size: context.getResponsiveSize(5),
+                            ),
+                            style: TextStyle(
+                              fontSize: context.getResponsiveSize(3.3),
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textDark,
+                            ),
+                            items: orderStatuses
+                                .map(
+                                  (s) => DropdownMenuItem(
+                                    value: s.$1,
+                                    child: Text(s.$2),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (val) {
+                              if (val != null) controller.changeStatus(val);
+                            },
+                          ),
+                        ),
+                      );
+                    }),
+                  ],
+                ),
+
+                SizedBox(height: context.heightPercent(2)),
+
+                if (controller.orders.isEmpty)
+                  Padding(
+                    padding: EdgeInsets.only(top: context.heightPercent(12)),
+                    child: Column(
+                      children: [
+                        Container(
+                          width: context.getResponsiveSize(28),
+                          height: context.getResponsiveSize(28),
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFF6F7FB),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.shopping_bag_outlined,
+                            size: context.getResponsiveSize(12),
+                            color: Colors.grey,
+                          ),
+                        ),
+                        SizedBox(height: context.heightPercent(2)),
+                        Text(
+                          "No Orders Found",
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: context.getResponsiveSize(5),
+                          ),
+                        ),
+                        SizedBox(height: context.heightPercent(1)),
+                        Text(
+                          "No orders found for entered query",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Colors.grey.shade600,
+                            fontSize: context.getResponsiveSize(3.5),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                if (controller.orders.isNotEmpty)
+                  ...List.generate(controller.orders.length, (index) {
+                    return Padding(
+                      padding: EdgeInsets.only(
+                        bottom: context.heightPercent(1.5),
+                      ),
+                      child: _AdminOrderCard(
+                        order: controller.orders[index],
+                        controller: controller,
                       ),
                     );
                   }),
-                ],
-              ),
 
-              SizedBox(height: context.heightPercent(2)),
-
-              if (controller.orders.isEmpty)
-                Padding(
-                  padding: EdgeInsets.only(top: context.heightPercent(12)),
-                  child: Column(
-                    children: [
-                      Container(
-                        width: context.getResponsiveSize(28),
-                        height: context.getResponsiveSize(28),
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFF6F7FB),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.shopping_bag_outlined,
-                          size: context.getResponsiveSize(12),
-                          color: Colors.grey,
-                        ),
-                      ),
-                      SizedBox(height: context.heightPercent(2)),
-                      Text(
-                        "No Orders Found",
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: context.getResponsiveSize(5),
-                        ),
-                      ),
-                      SizedBox(height: context.heightPercent(1)),
-                      Text(
-                        "No orders found for entered query",
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.grey.shade600,
-                          fontSize: context.getResponsiveSize(3.5),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-              if (controller.orders.isNotEmpty)
-                ...List.generate(controller.orders.length, (index) {
-                  return Padding(
+                if (controller.isPaginationLoading)
+                  const AdminOrderShimmer(showPagination: true)
+                else if (controller.hasMore)
+                  Padding(
                     padding: EdgeInsets.only(
-                      bottom: context.heightPercent(1.5),
+                      top: context.heightPercent(1),
+                      bottom: context.heightPercent(4),
                     ),
-                    child: _AdminOrderCard(
-                      order: controller.orders[index],
-                      controller: controller,
-                    ),
-                  );
-                }),
-
-              if (controller.isPaginationLoading)
-                const AdminOrderShimmer(showPagination: true)
-              else if (controller.hasMore)
-                Padding(
-                  padding: EdgeInsets.only(
-                    top: context.heightPercent(1),
-                    bottom: context.heightPercent(4),
-                  ),
-                  child: ElevatedButton(
-                    onPressed: () {
-                      controller.fetchOrders(isPagination: true);
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryGold,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
+                    child: ElevatedButton(
+                      onPressed: () {
+                        controller.fetchOrders(isPagination: true);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryGold,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: context.getResponsiveSize(9),
+                          vertical: context.heightPercent(1.5),
+                        ),
                       ),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: context.getResponsiveSize(9),
-                        vertical: context.heightPercent(1.5),
-                      ),
-                    ),
-                    child: Text(
-                      "Load More",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: context.getResponsiveSize(3.8),
+                      child: Text(
+                        "Load More",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: context.getResponsiveSize(3.8),
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         );
       }),
@@ -269,9 +325,7 @@ class _AdminOrderCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _OrderImagesStack(
-              order: order,
-            ),
+            _OrderImagesStack(order: order),
             SizedBox(width: context.getResponsiveSize(4)),
             Expanded(
               child: Column(
@@ -318,7 +372,9 @@ class _AdminOrderCard extends StatelessWidget {
                             color: const Color(0xFFFFF3E0),
                             borderRadius: BorderRadius.circular(100),
                             border: Border.all(
-                              color: AppColors.primaryGold.withValues(alpha: 0.3),
+                              color: AppColors.primaryGold.withValues(
+                                alpha: 0.3,
+                              ),
                             ),
                           ),
                           child: Text(
@@ -356,29 +412,83 @@ class _OrderTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final title = _getTitle();
-    return Text(
-      title,
-      style: TextStyle(
-        fontWeight: FontWeight.w700,
-        fontSize: context.getResponsiveSize(4.4),
-      ),
+    final contactName = _getContactName(title);
+    final phone = _getPhone();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: context.getResponsiveSize(4.4),
+          ),
+        ),
+        if (contactName != null) ...[
+          SizedBox(height: context.heightPercent(0.2)),
+          Text(
+            contactName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: AppColors.textMuted,
+              fontSize: context.getResponsiveSize(3.2),
+            ),
+          ),
+        ],
+        if (phone != null) ...[
+          SizedBox(height: context.heightPercent(0.2)),
+          Text(
+            phone,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: AppColors.textMuted,
+              fontSize: context.getResponsiveSize(3),
+            ),
+          ),
+        ],
+      ],
     );
   }
 
   String _getTitle() {
-    if (order.partyName?.isNotEmpty == true) {
-      return order.partyName!;
+    final party = order.partyName?.trim();
+    if (party != null && party.isNotEmpty) {
+      return party;
     }
-    if (order.user.name.isNotEmpty) {
-      return order.user.name;
+    final company = order.user.companyName.trim();
+    if (company.isNotEmpty) {
+      return company;
     }
-    if (order.user.companyName.isNotEmpty) {
-      return order.user.companyName;
+    final person = order.user.name.trim();
+    if (person.isNotEmpty) {
+      return person;
     }
     final shortId = order.id.length >= 8
         ? order.id.substring(0, 8).toUpperCase()
         : order.id.toUpperCase();
     return "Order #$shortId";
+  }
+
+  String? _getContactName(String title) {
+    final person = order.user.name.trim();
+    if (person.isEmpty || person == title) {
+      return null;
+    }
+    return person;
+  }
+
+  String? _getPhone() {
+    final contact = order.contactNumber?.trim();
+    if (contact != null && contact.isNotEmpty) {
+      return contact;
+    }
+    final phone = order.user.phoneNumber.trim();
+    return phone.isEmpty ? null : phone;
   }
 }
 
@@ -471,4 +581,3 @@ class _OrderImagesStack extends StatelessWidget {
     );
   }
 }
-

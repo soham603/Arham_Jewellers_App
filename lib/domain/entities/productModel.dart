@@ -8,6 +8,7 @@ class ProductModel {
   final String name;
   final String? nameSlug;
   final String? imageUrl;
+  final List<String> images;
   final String? karat;
   bool isActive;
 
@@ -28,6 +29,7 @@ class ProductModel {
     required this.name,
     this.nameSlug,
     this.imageUrl,
+    this.images = const [],
     this.karat,
     required this.isActive,
     this.rawData,
@@ -38,8 +40,17 @@ class ProductModel {
     this.updatedBy,
   });
 
-  
-  
+  static List<String> _parseImages(dynamic value) {
+    if (value is! List) return const [];
+    final result = <String>[];
+    for (final entry in value) {
+      final image = entry?.toString().trim() ?? '';
+      if (image.isEmpty) continue;
+      if (result.contains(image)) continue;
+      result.add(image);
+    }
+    return result;
+  }
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     return ProductModel(
@@ -54,6 +65,8 @@ class ProductModel {
       nameSlug: json['nameSlug'],
 
       imageUrl: json['imageUrl'],
+
+      images: _parseImages(json['images']),
 
       karat: json['karat'],
 
@@ -92,6 +105,7 @@ class ProductModel {
       "name": name,
       "nameSlug": nameSlug,
       "imageUrl": imageUrl,
+      "images": images,
       "karat": karat,
       "isActive": isActive,
       "rawData": rawData,
@@ -113,6 +127,7 @@ class ProductModel {
     String? name,
     String? nameSlug,
     String? imageUrl,
+    List<String>? images,
     String? karat,
     bool? isActive,
     Map<String, dynamic>? rawData,
@@ -129,6 +144,7 @@ class ProductModel {
       name: name ?? this.name,
       nameSlug: nameSlug ?? this.nameSlug,
       imageUrl: imageUrl ?? this.imageUrl,
+      images: images ?? this.images,
       karat: karat ?? this.karat,
       isActive: isActive ?? this.isActive,
       rawData: rawData ?? this.rawData,
@@ -326,6 +342,34 @@ class ProductModel {
   }
 
   String? get displayImageUrl => imageUrl ?? stockImage;
+
+  List<String> get galleryImages {
+    final cleaned = images.where((e) => e.trim().isNotEmpty).toList();
+    if (cleaned.isNotEmpty) return cleaned;
+    final demo = demoGalleryImages;
+    if (demo.isNotEmpty) return demo;
+    final fallback = displayImageUrl;
+    return fallback != null && fallback.trim().isNotEmpty
+        ? [fallback]
+        : const [];
+  }
+
+  // TEMPORARY: hardcoded galleries so the multi-image UI can be seen against the
+  // live API, which does not return `images` yet. Delete this and the two usages
+  // once the backend with gallery support is deployed.
+  static const Map<String, List<String>> _demoGalleries = {
+    '84LR-477': [
+      'https://pub-b3d833affd70422a9e7369888f85ab52.r2.dev/ArhamInventory/stockImages/2645229d-b2fb-44ce-bb54-af6b0749de29.jpg',
+      'https://pub-b3d833affd70422a9e7369888f85ab52.r2.dev/ArhamInventory/stockImages/3c7ff771-3805-4ec5-a871-8996d0cea805.jpg',
+      'https://pub-b3d833affd70422a9e7369888f85ab52.r2.dev/ArhamInventory/stockImages/570e4a51-0558-4640-a549-5336e13e7976.jpg',
+    ],
+  };
+
+  List<String> get demoGalleryImages {
+    final key = tagNo?.trim().toUpperCase();
+    if (key == null || key.isEmpty) return const [];
+    return _demoGalleries[key] ?? const [];
+  }
 
   String? get voucherNo {
     return rawData?['VoucherNo'];

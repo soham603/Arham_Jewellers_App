@@ -41,6 +41,9 @@ class AuthController extends GetxController with WidgetsBindingObserver {
   final _changePasswordState = CurrentAppState.INITIAL.obs;
   CurrentAppState get changePasswordState => _changePasswordState.value;
 
+  final _updateProfileState = CurrentAppState.INITIAL.obs;
+  CurrentAppState get updateProfileState => _updateProfileState.value;
+
   final Rxn<UserModel> _user = Rxn<UserModel>();
   UserModel? get user => _user.value;
 
@@ -125,6 +128,9 @@ class AuthController extends GetxController with WidgetsBindingObserver {
       final isAccessExpired = await SessionManager().isAccessTokenExpired();
       if (isAccessExpired) {
         await baseHttpService.proactiveTokenRefresh();
+        if (baseHttpService.deviceChangeRequired) {
+          await baseHttpService.showDeviceChangeNotice();
+        }
       }
       syncProfile();
       final userData = await SessionManager().getUserData();
@@ -198,6 +204,7 @@ class AuthController extends GetxController with WidgetsBindingObserver {
           ),
         );
 
+        baseHttpService.clearDeviceChangeNotice();
         _userLoginState.value = CurrentAppState.SUCCESS;
         ToastUtils.showSuccess(response.data['message'] ?? "Login successful!");
         await NotificationService().subscribeUserTopics();
@@ -269,6 +276,7 @@ class AuthController extends GetxController with WidgetsBindingObserver {
           ),
         );
 
+        baseHttpService.clearDeviceChangeNotice();
         _adminLoginState.value = CurrentAppState.SUCCESS;
         ToastUtils.showSuccess(
           response.data['message'] ?? "Admin login successful!",
@@ -382,7 +390,7 @@ class AuthController extends GetxController with WidgetsBindingObserver {
     required String name,
     required String phoneNumber,
     required String deviceId,
-    required String gstNumber,
+    String? gstNumber,
     required String city,
     required String area,
     required String state,
@@ -408,7 +416,7 @@ class AuthController extends GetxController with WidgetsBindingObserver {
           "name": name,
           "phoneNumber": phoneNumber,
           "deviceId": deviceId,
-          "gstNumber": gstNumber,
+          if (gstNumber != null && gstNumber.isNotEmpty) "gstNumber": gstNumber,
           "state": state,
           "city": city,
           "area": area,
@@ -487,6 +495,61 @@ class AuthController extends GetxController with WidgetsBindingObserver {
       ToastUtils.showError(DioErrorHelper.getMessage(e));
     } catch (e) {
       _changePasswordState.value = CurrentAppState.ERROR;
+      ToastUtils.showError("An unexpected error occurred");
+    }
+    return false;
+  }
+
+  Future<bool> updateProfile({
+    String? name,
+    String? email,
+    String? area,
+    String? city,
+    String? pincode,
+    String? gstNumber,
+  }) async {
+    if (_updateProfileState.value == CurrentAppState.LOADING) return false;
+
+    try {
+      _updateProfileState.value = CurrentAppState.LOADING;
+
+      final response = await _authRepo.editProfile(
+        name: name,
+        email: email,
+        area: area,
+        city: city,
+        pincode: pincode,
+        gstNumber: gstNumber,
+      );
+
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        final data = response.data['data'];
+        final updated = data is Map ? data['updatedUser'] : null;
+
+        if (updated is Map<String, dynamic>) {
+          final user = UserModel.fromJson(updated);
+          _user.value = user;
+          await _safePersist(() => SessionManager().saveUserData(user));
+        } else {
+          await syncProfile();
+        }
+
+        _updateProfileState.value = CurrentAppState.SUCCESS;
+        ToastUtils.showSuccess(
+          response.data['message'] ?? "Profile updated successfully!",
+        );
+        return true;
+      }
+
+      _updateProfileState.value = CurrentAppState.ERROR;
+      ToastUtils.showError(
+        response.data['message'] ?? "Failed to update profile",
+      );
+    } on DioException catch (e) {
+      _updateProfileState.value = CurrentAppState.ERROR;
+      ToastUtils.showError(DioErrorHelper.getMessage(e));
+    } catch (e) {
+      _updateProfileState.value = CurrentAppState.ERROR;
       ToastUtils.showError("An unexpected error occurred");
     }
     return false;

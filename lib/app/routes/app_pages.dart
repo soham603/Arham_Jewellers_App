@@ -26,6 +26,7 @@ import '../../presentation/pages/share/share_page.dart';
 import '../../presentation/pages/splash/splash_page.dart';
 import '../../presentation/pages/wishlist/wishlist_page.dart';
 import '../../presentation/pages/profile/goldRateDetailScreen.dart';
+import '../../presentation/pages/profile/edit_profile_page.dart';
 import 'app_routes.dart';
 import '../../utils/ToastUtil.dart';
 
@@ -57,6 +58,7 @@ abstract class AppPages {
     GetPage(name: AppRoutes.changeHandset, page: ChangeHandsetPage.new),
     GetPage(name: AppRoutes.forgotPassword, page: ForgotPasswordPage.new),
     GetPage(name: AppRoutes.changePassword, page: ChangePasswordPage.new),
+    GetPage(name: AppRoutes.editProfile, page: EditProfilePage.new),
     GetPage(name: AppRoutes.handsetRequests, page: HandsetChangeScreen.new),
     GetPage(name: AppRoutes.share, page: SharePage.new),
     GetPage(name: AppRoutes.ancillary, page: AncillaryPageScreen.new),

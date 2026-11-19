@@ -6,6 +6,7 @@ import 'package:ratnesh_gold_app/core/widgets/search_bar_widget.dart';
 import 'package:ratnesh_gold_app/presentation/controllers/admin/AdminUserManagementController.dart';
 import 'package:ratnesh_gold_app/domain/entities/admin/userSearchModel.dart';
 import 'package:ratnesh_gold_app/presentation/controllers/AuthController.dart';
+import 'package:ratnesh_gold_app/presentation/pages/admin/approveUsers.dart';
 import 'package:ratnesh_gold_app/utils/ContextExtensions.dart';
 import 'package:ratnesh_gold_app/utils/Enums.dart';
 
@@ -169,7 +170,9 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                     _searchController.clear();
                   },
                   child: Container(
-                    margin: EdgeInsets.only(right: context.getResponsiveSize(2)),
+                    margin: EdgeInsets.only(
+                      right: context.getResponsiveSize(2),
+                    ),
                     padding: EdgeInsets.all(context.getResponsiveSize(2.5)),
                     decoration: BoxDecoration(
                       color: context.colorPalette.primaryColor,
@@ -246,9 +249,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                 onTap: () => controller.setFilter(f),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
-                  margin: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                  ),
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
                   padding: EdgeInsets.symmetric(
                     vertical: context.heightPercent(0.8),
                   ),
@@ -290,7 +291,8 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
 
   Widget _listFooter(BuildContext context) {
     return Obx(() {
-      final isLoading = controller.state == CurrentAppState.LOADING &&
+      final isLoading =
+          controller.state == CurrentAppState.LOADING &&
           controller.users.isNotEmpty;
 
       if (!controller.hasMore && !isLoading) {
@@ -317,7 +319,8 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
           onPressed: isLoading ? null : controller.loadMore,
           style: ElevatedButton.styleFrom(
             backgroundColor: context.colorPalette.primaryColor,
-            disabledBackgroundColor: context.colorPalette.primaryColor.withValues(alpha: 0.6),
+            disabledBackgroundColor: context.colorPalette.primaryColor
+                .withValues(alpha: 0.6),
             padding: EdgeInsets.symmetric(vertical: context.heightPercent(1.2)),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -350,8 +353,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
     return ListView.separated(
       padding: EdgeInsets.all(context.getResponsiveSize(4)),
       itemCount: 5,
-      separatorBuilder: (_, _) =>
-          SizedBox(height: context.heightPercent(1.2)),
+      separatorBuilder: (_, _) => SizedBox(height: context.heightPercent(1.2)),
       itemBuilder: (_, _) => _shimmerCard(context),
     );
   }
@@ -475,9 +477,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
               },
               child: Text(
                 'Clear search',
-                style: TextStyle(
-                  color: context.colorPalette.primaryColor,
-                ),
+                style: TextStyle(color: context.colorPalette.primaryColor),
               ),
             ),
         ],
@@ -490,11 +490,7 @@ class _UserCard extends StatelessWidget {
   final UserSearchModel user;
   final AdminUserManagementController controller;
 
-  const _UserCard({
-    super.key,
-    required this.user,
-    required this.controller,
-  });
+  const _UserCard({super.key, required this.user, required this.controller});
 
   @override
   Widget build(BuildContext context) {
@@ -508,8 +504,9 @@ class _UserCard extends StatelessWidget {
     final statusColor = isApproved
         ? (isActive ? Colors.green : Colors.red)
         : (isRejected ? Colors.red : Colors.orange);
-    final accentColor =
-        isApproved && isActive ? AppColors.primaryGold : statusColor;
+    final accentColor = isApproved && isActive
+        ? AppColors.primaryGold
+        : statusColor;
 
     return GestureDetector(
       onTap: () => _showUserDetailSheet(context),
@@ -518,9 +515,7 @@ class _UserCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: context.colorPalette.boxColor,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: accentColor.withValues(alpha: 0.2),
-          ),
+          border: Border.all(color: accentColor.withValues(alpha: 0.2)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.03),
@@ -593,7 +588,8 @@ class _UserCard extends StatelessWidget {
                       color: context.colorPalette.subTitleColor,
                     ),
                   ),
-                   if (user.role.toUpperCase() != 'SUPERADMIN' && user.role.toUpperCase() != 'ADMIN') ...[
+                  if (user.role.toUpperCase() != 'SUPERADMIN' &&
+                      user.role.toUpperCase() != 'ADMIN') ...[
                     SizedBox(height: context.heightPercent(0.4)),
                     Container(
                       padding: EdgeInsets.symmetric(
@@ -601,14 +597,17 @@ class _UserCard extends StatelessWidget {
                         vertical: context.heightPercent(0.2),
                       ),
                       decoration: BoxDecoration(
-                        color: (user.isRetailer == true
-                                ? const Color(0xFFD4AF37)
-                                : context.colorPalette.subTitleColor)
-                            .withValues(alpha: 0.12),
+                        color:
+                            (user.isRetailer == true
+                                    ? const Color(0xFFD4AF37)
+                                    : context.colorPalette.subTitleColor)
+                                .withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        user.isRetailer == true ? 'Retail User' : 'Non Retail User',
+                        user.isRetailer == true
+                            ? 'Retail User'
+                            : 'Non Retail User',
                         style: TextStyle(
                           fontSize: context.getResponsiveSize(2.5),
                           fontWeight: FontWeight.w700,
@@ -619,7 +618,9 @@ class _UserCard extends StatelessWidget {
                       ),
                     ),
                   ],
-                  if ((user.role.toUpperCase() == 'SUPERADMIN' || user.role.toUpperCase() == 'ADMIN') && user.isRetailer != true) ...[
+                  if ((user.role.toUpperCase() == 'SUPERADMIN' ||
+                          user.role.toUpperCase() == 'ADMIN') &&
+                      user.isRetailer != true) ...[
                     SizedBox(height: context.heightPercent(0.3)),
                     Container(
                       padding: EdgeInsets.symmetric(
@@ -657,6 +658,29 @@ class _UserCard extends StatelessWidget {
                           fontSize: context.getResponsiveSize(2.5),
                           fontWeight: FontWeight.w700,
                           color: Colors.orange,
+                        ),
+                      ),
+                    ),
+                  ],
+                  if (isApproved &&
+                      user.enableAccessTill != null &&
+                      user.enableAccessTill!.isBefore(DateTime.now())) ...[
+                    SizedBox(height: context.heightPercent(0.3)),
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: context.getResponsiveSize(2),
+                        vertical: context.heightPercent(0.2),
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.red.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        'Access Expired',
+                        style: TextStyle(
+                          fontSize: context.getResponsiveSize(2.5),
+                          fontWeight: FontWeight.w700,
+                          color: Colors.red,
                         ),
                       ),
                     ),
@@ -705,10 +729,7 @@ class _UserCard extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => _UserDetailSheet(
-        user: user,
-        controller: controller,
-      ),
+      builder: (_) => _UserDetailSheet(user: user, controller: controller),
     );
   }
 }
@@ -717,10 +738,7 @@ class _UserDetailSheet extends StatefulWidget {
   final UserSearchModel user;
   final AdminUserManagementController controller;
 
-  const _UserDetailSheet({
-    required this.user,
-    required this.controller,
-  });
+  const _UserDetailSheet({required this.user, required this.controller});
 
   @override
   State<_UserDetailSheet> createState() => _UserDetailSheetState();
@@ -760,173 +778,277 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final user = widget.user;
-    final isActive = user.userActivationStatus == 'ACTIVE';
-    final accessExpired = user.enableAccessTill != null &&
-        user.enableAccessTill!.isBefore(DateTime.now());
+    return Obx(() {
+      final user = _resolveUser();
+      final isActive = user.userActivationStatus == 'ACTIVE';
+      final accessExpired = _accessExpired(user);
+      final till = user.enableAccessTill;
+      final daysLeft = till == null ? 0 : _daysLeft(till);
+      final accessUntilValue = till == null
+          ? '—'
+          : accessExpired
+          ? (daysLeft == 0 ? 'Expired today' : 'Expired ${-daysLeft} days ago')
+          : '${DateFormat('dd MMM yyyy').format(till)} · ${daysLeft == 0 ? 'Expires today' : '$daysLeft days left'}';
+      final latestRequest =
+          user.accessRequests != null && user.accessRequests!.isNotEmpty
+          ? user.accessRequests!.first
+          : null;
+      final rejectionReason = latestRequest?.rejectionReason?.trim();
 
-    return DraggableScrollableSheet(
-      initialChildSize: 0.85,
-      minChildSize: 0.5,
-      maxChildSize: 0.95,
-      builder: (context, scrollController) {
-        return Container(
-          decoration: BoxDecoration(
-            color: context.colorPalette.backgroundColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: Column(
-            children: [
-              _handleBar(context),
-              Expanded(
-                child: ListView(
-                  controller: scrollController,
-                  padding: EdgeInsets.fromLTRB(
-                    context.getResponsiveSize(5),
-                    0,
-                    context.getResponsiveSize(5),
-                    context.heightPercent(3),
-                  ),
-                  children: [
-                    _header(context, user),
-                    SizedBox(height: context.heightPercent(2.5)),
-                    _sectionTitle(context, 'Profile Information'),
-                    _detailCard(
-                      context,
-                      children: [
-                        if (user.companyName != null && user.companyName!.isNotEmpty) ...[
-                          _detailRow(
-                            context,
-                            Icons.business_outlined,
-                            'Party Name',
-                            user.companyName!,
-                            maxLines: 2,
-                          ),
-                          _divider(context),
-                        ],
-                        _detailRow(
-                          context,
-                          Icons.person_outline,
-                          'Contact Person',
-                          user.name,
-                          maxLines: 2,
-                        ),
-                        _divider(context),
-                        _detailRow(context, Icons.email_outlined, 'Email', user.email),
-                        _divider(context),
-                        _detailRow(context, Icons.phone_outlined, 'Phone', user.phoneNumber),
-                        if (user.area != null && user.area!.isNotEmpty) ...[
-                          _divider(context),
-                          _detailRow(context, Icons.location_on_outlined, 'Area', user.area!),
-                        ],
-                        if (user.city != null && user.city!.isNotEmpty) ...[
-                          _divider(context),
-                          _detailRow(context, Icons.location_city_outlined, 'City', user.city!),
-                        ],
-                      ],
-                    ),
-                    SizedBox(height: context.heightPercent(2)),
-                    _sectionTitle(context, 'Account Details'),
-                    _detailCard(
-                      context,
-                      children: [
-                        _detailRow(context, Icons.badge_outlined, 'Role', user.role),
-                        _divider(context),
-                        _detailRow(
-                          context,
-                          Icons.ios_share_rounded,
-                          'Share Access',
-                          user.role.toUpperCase() == 'USER'
-                              ? (user.shareAccess == true ? 'Enabled' : 'Disabled')
-                              : 'Enabled (admin)',
-                        ),
-                        _divider(context),
-                        _detailRow(
-                          context,
-                          Icons.verified_user_outlined,
-                          'Account Status',
-                          user.accountStatus,
-                          valueColor: _accountStatusColor(user.accountStatus),
-                        ),
-                        _divider(context),
-                        _detailRow(
-                          context,
-                          Icons.toggle_on_outlined,
-                          'Activation',
-                          user.userActivationStatus,
-                        ),
-                        _divider(context),
-                        _detailRow(
-                          context,
-                          Icons.access_time_outlined,
-                          'Joined',
-                          DateFormat('dd MMM yyyy').format(user.createdAt),
-                        ),
-                        if (user.enableAccessTill != null) ...[
-                          _divider(context),
-                          _detailRow(
-                            context,
-                            Icons.calendar_today_outlined,
-                            'Access Until',
-                            DateFormat('dd MMM yyyy').format(user.enableAccessTill!),
-                            valueColor: accessExpired ? Colors.red : null,
-                          ),
-                        ],
-                        if (user.accessRequests != null && user.accessRequests!.isNotEmpty) ...[
-                          _divider(context),
-                          _detailRow(
-                            context,
-                            Icons.history_outlined,
-                            'Access Requests',
-                            '${user.accessRequests!.length} total',
-                          ),
-                        ],
-                      ],
-                    ),
-                    SizedBox(height: context.heightPercent(2)),
-                    _sectionTitle(context, 'Device Information'),
-                    _detailCard(
-                      context,
-                      children: [
-                        _detailRow(
-                          context,
-                          Icons.phone_android_outlined,
-                          'Device',
-                          user.deviceName ?? 'Not registered',
-                        ),
-                        if (user.deviceId != null && user.deviceId!.isNotEmpty) ...[
-                          _divider(context),
-                          _detailRow(
-                            context,
-                            Icons.disc_full_outlined,
-                            'Device ID',
-                            user.deviceId!,
-                            maxLines: 2,
-                          ),
-                        ],
-                        if (user.uuid != null && user.uuid!.isNotEmpty) ...[
-                          _divider(context),
-                          _detailRow(
-                            context,
-                            Icons.public_outlined,
-                            'Web UUID',
-                            user.uuid!,
-                            maxLines: 2,
-                          ),
-                        ],
-                      ],
-                    ),
-                    SizedBox(height: context.heightPercent(2.5)),
-                    _sectionTitle(context, 'Actions'),
-                    _actionCard(context, isActive),
-                  ],
-                ),
+      return DraggableScrollableSheet(
+        initialChildSize: 0.85,
+        minChildSize: 0.5,
+        maxChildSize: 0.95,
+        builder: (context, scrollController) {
+          return Container(
+            decoration: BoxDecoration(
+              color: context.colorPalette.backgroundColor,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(24),
               ),
-            ],
-          ),
-        );
-      },
-    );
+            ),
+            child: Column(
+              children: [
+                _handleBar(context),
+                Expanded(
+                  child: ListView(
+                    controller: scrollController,
+                    padding: EdgeInsets.fromLTRB(
+                      context.getResponsiveSize(5),
+                      0,
+                      context.getResponsiveSize(5),
+                      context.heightPercent(3),
+                    ),
+                    children: [
+                      _header(context, user),
+                      SizedBox(height: context.heightPercent(2.5)),
+                      _sectionTitle(context, 'Profile Information'),
+                      _detailCard(
+                        context,
+                        children: [
+                          if (user.companyName != null &&
+                              user.companyName!.isNotEmpty) ...[
+                            _detailRow(
+                              context,
+                              Icons.business_outlined,
+                              'Party Name',
+                              user.companyName!,
+                              maxLines: 2,
+                            ),
+                            _divider(context),
+                          ],
+                          _detailRow(
+                            context,
+                            Icons.person_outline,
+                            'Contact Person',
+                            user.name,
+                            maxLines: 2,
+                          ),
+                          _divider(context),
+                          _detailRow(
+                            context,
+                            Icons.email_outlined,
+                            'Email',
+                            user.email,
+                          ),
+                          _divider(context),
+                          _detailRow(
+                            context,
+                            Icons.phone_outlined,
+                            'Phone',
+                            user.phoneNumber,
+                          ),
+                          if (user.area != null && user.area!.isNotEmpty) ...[
+                            _divider(context),
+                            _detailRow(
+                              context,
+                              Icons.location_on_outlined,
+                              'Area',
+                              user.area!,
+                            ),
+                          ],
+                          if (user.city != null && user.city!.isNotEmpty) ...[
+                            _divider(context),
+                            _detailRow(
+                              context,
+                              Icons.location_city_outlined,
+                              'City',
+                              user.city!,
+                            ),
+                          ],
+                        ],
+                      ),
+                      SizedBox(height: context.heightPercent(2)),
+                      _sectionTitle(context, 'Account Details'),
+                      _detailCard(
+                        context,
+                        children: [
+                          _detailRow(
+                            context,
+                            Icons.badge_outlined,
+                            'Role',
+                            user.role,
+                          ),
+                          _divider(context),
+                          _detailRow(
+                            context,
+                            Icons.ios_share_rounded,
+                            'Share Access',
+                            user.role.toUpperCase() == 'USER'
+                                ? (user.shareAccess == true
+                                      ? 'Enabled'
+                                      : 'Disabled')
+                                : 'Enabled (admin)',
+                          ),
+                          if (user.role.toUpperCase() != 'USER') ...[
+                            _divider(context),
+                            _detailRow(
+                              context,
+                              Icons.verified_user_outlined,
+                              'Account Status',
+                              user.accountStatus,
+                              valueColor: _accountStatusColor(
+                                user.accountStatus,
+                              ),
+                            ),
+                          ],
+                          _divider(context),
+                          _detailRow(
+                            context,
+                            Icons.toggle_on_outlined,
+                            'Activation',
+                            user.userActivationStatus,
+                          ),
+                          _divider(context),
+                          _detailRow(
+                            context,
+                            Icons.access_time_outlined,
+                            'Joined',
+                            DateFormat('dd MMM yyyy').format(user.createdAt),
+                          ),
+                          if (user.role.toUpperCase() == 'USER') ...[
+                            _divider(context),
+                            _detailRow(
+                              context,
+                              Icons.verified_user_outlined,
+                              'Access Status',
+                              _accessStatusLabel(user),
+                              valueColor: _accessStatusColor(user),
+                            ),
+                            _divider(context),
+                            _detailRow(
+                              context,
+                              Icons.calendar_today_outlined,
+                              'Access Until',
+                              accessUntilValue,
+                              valueColor: accessExpired ? Colors.red : null,
+                            ),
+                            if (latestRequest != null) ...[
+                              _divider(context),
+                              _detailRow(
+                                context,
+                                Icons.history_outlined,
+                                'Latest Request',
+                                '${latestRequest.status.toUpperCase()} · ${DateFormat('dd MMM yyyy').format(latestRequest.requestedAt)}',
+                              ),
+                            ],
+                            if (rejectionReason != null &&
+                                rejectionReason.isNotEmpty) ...[
+                              _divider(context),
+                              _detailRow(
+                                context,
+                                Icons.info_outline,
+                                'Rejection Reason',
+                                rejectionReason,
+                                maxLines: 3,
+                                valueColor: Colors.red,
+                              ),
+                            ],
+                            if (user.accessRequests != null &&
+                                user.accessRequests!.length > 1) ...[
+                              _divider(context),
+                              _detailRow(
+                                context,
+                                Icons.history_outlined,
+                                'Requests on Record',
+                                '${user.accessRequests!.length} total',
+                              ),
+                            ],
+                            if (latestRequest?.isPending == true)
+                              Padding(
+                                padding: EdgeInsets.only(
+                                  top: context.heightPercent(0.8),
+                                ),
+                                child: Text(
+                                  'This account is waiting for access approval.',
+                                  style: TextStyle(
+                                    fontSize: context.getResponsiveSize(2.8),
+                                    color: context.colorPalette.subTitleColor,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ],
+                      ),
+                      SizedBox(height: context.heightPercent(2)),
+                      _sectionTitle(context, 'Device Information'),
+                      _detailCard(
+                        context,
+                        children: [
+                          _detailRow(
+                            context,
+                            Icons.phone_android_outlined,
+                            'Device',
+                            user.deviceName ?? 'Not registered',
+                          ),
+                          if (user.deviceId != null &&
+                              user.deviceId!.isNotEmpty) ...[
+                            _divider(context),
+                            _detailRow(
+                              context,
+                              Icons.disc_full_outlined,
+                              'Device ID',
+                              user.deviceId!,
+                              maxLines: 2,
+                            ),
+                          ],
+                          if (user.uuid != null && user.uuid!.isNotEmpty) ...[
+                            _divider(context),
+                            _detailRow(
+                              context,
+                              Icons.public_outlined,
+                              'Web UUID',
+                              user.uuid!,
+                              maxLines: 2,
+                            ),
+                          ],
+                        ],
+                      ),
+                      SizedBox(height: context.heightPercent(2.5)),
+                      _sectionTitle(context, 'Actions'),
+                      _actionCard(context, user, isActive),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    });
+  }
+
+  UserSearchModel _resolveUser() {
+    for (final candidate in widget.controller.users) {
+      if (candidate.id == widget.user.id) return candidate;
+    }
+    return widget.user;
+  }
+
+  Future<void> _openManageAccess() async {
+    await Get.to(() => ApproveUsersScreen(user: _resolveUser()));
+    if (!mounted) return;
+    await widget.controller.refresh();
   }
 
   Widget _handleBar(BuildContext context) {
@@ -958,8 +1080,9 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
     final statusColor = isApproved
         ? (isActivationActive ? Colors.green : Colors.red)
         : (isRejected ? Colors.red : Colors.orange);
-    final accentColor =
-        isApproved && isActivationActive ? AppColors.primaryGold : statusColor;
+    final accentColor = isApproved && isActivationActive
+        ? AppColors.primaryGold
+        : statusColor;
 
     return Column(
       children: [
@@ -1031,11 +1154,7 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
               label: user.role,
               color: _roleBadgeColor(user.role),
             ),
-            _badge(
-              context,
-              label: statusLabel,
-              color: statusColor,
-            ),
+            _badge(context, label: statusLabel, color: statusColor),
             if (user.isRetailer == true)
               _badge(
                 context,
@@ -1048,7 +1167,11 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
     );
   }
 
-  Widget _badge(BuildContext context, {required String label, required Color color}) {
+  Widget _badge(
+    BuildContext context, {
+    required String label,
+    required Color color,
+  }) {
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: context.getResponsiveSize(2.5),
@@ -1180,7 +1303,41 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
     }
   }
 
-  Widget _actionCard(BuildContext context, bool isActive) {
+  int _daysLeft(DateTime till) =>
+      (till.difference(DateTime.now()).inHours / 24).ceil();
+
+  bool _accessExpired(UserSearchModel user) =>
+      user.enableAccessTill != null &&
+      user.enableAccessTill!.isBefore(DateTime.now());
+
+  String _accessStatusLabel(UserSearchModel user) {
+    final status = user.accountStatus.toUpperCase();
+    if (status == 'APPROVED') {
+      return _accessExpired(user) ? 'Expired' : 'Approved';
+    }
+    if (status == 'REJECTED') return 'Rejected';
+    return 'Pending';
+  }
+
+  Color _accessStatusColor(UserSearchModel user) {
+    final status = user.accountStatus.toUpperCase();
+    if (status == 'APPROVED') {
+      return _accessExpired(user) ? Colors.red : Colors.green;
+    }
+    if (status == 'REJECTED') return Colors.red;
+    return Colors.orange;
+  }
+
+  Widget _actionCard(
+    BuildContext context,
+    UserSearchModel user,
+    bool isActive,
+  ) {
+    final latestRequest =
+        user.accessRequests != null && user.accessRequests!.isNotEmpty
+        ? user.accessRequests!.first
+        : null;
+
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
@@ -1197,32 +1354,58 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
       child: Column(
         children: [
           if (Get.find<AuthController>().user?.role == 'SUPERADMIN' &&
-              widget.user.role.toUpperCase() != 'SUPERADMIN' &&
-              widget.user.role.toUpperCase() != 'ADMIN') ...[
+              user.role.toUpperCase() != 'SUPERADMIN' &&
+              user.role.toUpperCase() != 'ADMIN') ...[
             _actionRow(
               context,
               icon: Icons.admin_panel_settings_outlined,
               title: 'Create Admin',
               subtitle: 'Promote to admin privileges',
               color: AppColors.primaryGold,
-              isLoading: widget.controller.actionState == CurrentAppState.LOADING &&
-                  widget.controller.actioningId == widget.user.id,
+              isLoading:
+                  widget.controller.actionState == CurrentAppState.LOADING &&
+                  widget.controller.actioningId == user.id,
               onTap: () => _showCreateAdminDialog(context),
             ),
             _sheetDivider(context),
           ],
 
           if (Get.find<AuthController>().user?.role == 'SUPERADMIN' &&
-              widget.user.role.toUpperCase() == 'ADMIN') ...[
+              user.role.toUpperCase() == 'ADMIN') ...[
             _actionRow(
               context,
               icon: Icons.no_accounts_outlined,
               title: 'Remove Admin',
               subtitle: 'Revoke admin privileges',
               color: Colors.red,
-              isLoading: widget.controller.actionState == CurrentAppState.LOADING &&
-                  widget.controller.actioningId == widget.user.id,
+              isLoading:
+                  widget.controller.actionState == CurrentAppState.LOADING &&
+                  widget.controller.actioningId == user.id,
               onTap: () => _showRemoveAdminDialog(context),
+            ),
+            _sheetDivider(context),
+          ],
+
+          if (user.role.toUpperCase() == 'USER' &&
+              user.accessRequests?.isNotEmpty == true) ...[
+            _actionRow(
+              context,
+              icon: latestRequest?.isPending == true
+                  ? Icons.fact_check_outlined
+                  : Icons.vpn_key_outlined,
+              title: latestRequest?.isPending == true
+                  ? 'Review Access Request'
+                  : 'Manage Access',
+              subtitle: latestRequest?.isPending == true
+                  ? 'Approve or reject in Manage access'
+                  : 'Extend or revoke access',
+              color: latestRequest?.isPending == true
+                  ? Colors.orange
+                  : AppColors.primaryGold,
+              isLoading:
+                  widget.controller.actionState == CurrentAppState.LOADING &&
+                  widget.controller.actioningId == user.id,
+              onTap: _openManageAccess,
             ),
             _sheetDivider(context),
           ],
@@ -1234,15 +1417,16 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
             subtitle: 'Mark as retailer',
             value: _isRetailer,
             activeColor: const Color(0xFFD4AF37),
-            isLoading: widget.controller.actionState == CurrentAppState.LOADING &&
-                widget.controller.actioningId == widget.user.id,
+            isLoading:
+                widget.controller.actionState == CurrentAppState.LOADING &&
+                widget.controller.actioningId == user.id,
             onChanged: (val) => _confirmRetailerToggle(context, val),
           ),
           _sheetDivider(context),
 
           if (Get.find<AuthController>().user?.role == 'SUPERADMIN') ...[
             _sheetDivider(context),
-            if (widget.user.role.toUpperCase() == 'USER') ...[
+            if (user.role.toUpperCase() == 'USER') ...[
               _toggleRow(
                 context,
                 icon: Icons.ios_share_rounded,
@@ -1250,8 +1434,9 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                 subtitle: 'Allow bulk catalog sharing',
                 value: _shareAccess,
                 activeColor: AppColors.primaryGold,
-                isLoading: widget.controller.actionState == CurrentAppState.LOADING &&
-                    widget.controller.actioningId == widget.user.id,
+                isLoading:
+                    widget.controller.actionState == CurrentAppState.LOADING &&
+                    widget.controller.actioningId == user.id,
                 onChanged: (val) => _confirmShareToggle(context, val),
               ),
               _sheetDivider(context),
@@ -1266,15 +1451,16 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                   ? 'Disable this user account'
                   : 'Re-enable this user account',
               color: isActive ? Colors.red : Colors.green,
-              isLoading: widget.controller.actionState == CurrentAppState.LOADING &&
-                  widget.controller.actioningId == widget.user.id,
+              isLoading:
+                  widget.controller.actionState == CurrentAppState.LOADING &&
+                  widget.controller.actioningId == user.id,
               onTap: isActive
                   ? () => _confirmDeactivate(context)
                   : () => _confirmActivate(context),
             ),
           ],
 
-          if (widget.user.forgotPasswordStatus == 'PENDING') ...[
+          if (user.forgotPasswordStatus == 'PENDING') ...[
             _sheetDivider(context),
             _actionRow(
               context,
@@ -1282,8 +1468,9 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
               title: 'Reset Password',
               subtitle: 'Set a new password for this user',
               color: Colors.orange,
-              isLoading: widget.controller.actionState == CurrentAppState.LOADING &&
-                  widget.controller.actioningId == widget.user.id,
+              isLoading:
+                  widget.controller.actionState == CurrentAppState.LOADING &&
+                  widget.controller.actioningId == user.id,
               onTap: () => _showResetPasswordDialog(context),
             ),
           ],
@@ -1310,7 +1497,9 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
             width: context.getResponsiveSize(10),
             height: context.getResponsiveSize(10),
             decoration: BoxDecoration(
-              color: value ? activeColor.withValues(alpha: 0.12) : context.colorPalette.boxColor,
+              color: value
+                  ? activeColor.withValues(alpha: 0.12)
+                  : context.colorPalette.boxColor,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
@@ -1463,7 +1652,11 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                 color: Colors.red.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.block_rounded, color: Colors.red, size: 20),
+              child: const Icon(
+                Icons.block_rounded,
+                color: Colors.red,
+                size: 20,
+              ),
             ),
             SizedBox(width: context.getResponsiveSize(2)),
             Text(
@@ -1486,11 +1679,15 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text('Cancel', style: TextStyle(color: context.colorPalette.subTitleColor)),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: context.colorPalette.subTitleColor),
+            ),
           ),
           Obx(
             () => ElevatedButton(
-              onPressed: widget.controller.actionState == CurrentAppState.LOADING
+              onPressed:
+                  widget.controller.actionState == CurrentAppState.LOADING
                   ? null
                   : () async {
                       Navigator.of(dialogContext).pop();
@@ -1502,14 +1699,26 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                     },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.red,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               child: widget.controller.actionState == CurrentAppState.LOADING
                   ? const SizedBox(
-                      width: 16, height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     )
-                  : const Text('Deactivate', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                  : const Text(
+                      'Deactivate',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
             ),
           ),
         ],
@@ -1531,7 +1740,11 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                 color: Colors.green.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.check_circle_rounded, color: Colors.green, size: 20),
+              child: const Icon(
+                Icons.check_circle_rounded,
+                color: Colors.green,
+                size: 20,
+              ),
             ),
             SizedBox(width: context.getResponsiveSize(2)),
             Text(
@@ -1554,11 +1767,15 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text('Cancel', style: TextStyle(color: context.colorPalette.subTitleColor)),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: context.colorPalette.subTitleColor),
+            ),
           ),
           Obx(
             () => ElevatedButton(
-              onPressed: widget.controller.actionState == CurrentAppState.LOADING
+              onPressed:
+                  widget.controller.actionState == CurrentAppState.LOADING
                   ? null
                   : () async {
                       Navigator.of(dialogContext).pop();
@@ -1570,14 +1787,26 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                     },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.green,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               child: widget.controller.actionState == CurrentAppState.LOADING
                   ? const SizedBox(
-                      width: 16, height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     )
-                  : const Text('Activate', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                  : const Text(
+                      'Activate',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
             ),
           ),
         ],
@@ -1597,7 +1826,9 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
 
           return AlertDialog(
             backgroundColor: context.colorPalette.backgroundColor,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             title: Row(
               children: [
                 Container(
@@ -1606,7 +1837,11 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                     color: AppColors.primaryGold.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(Icons.admin_panel_settings_rounded, color: AppColors.primaryGold, size: 20),
+                  child: const Icon(
+                    Icons.admin_panel_settings_rounded,
+                    color: AppColors.primaryGold,
+                    size: 20,
+                  ),
                 ),
                 SizedBox(width: context.getResponsiveSize(2)),
                 Text(
@@ -1700,20 +1935,22 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide(
-                        color: context.colorPalette.subTitleColor.withValues(alpha: 0.2),
+                        color: context.colorPalette.subTitleColor.withValues(
+                          alpha: 0.2,
+                        ),
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide(
-                        color: context.colorPalette.subTitleColor.withValues(alpha: 0.2),
+                        color: context.colorPalette.subTitleColor.withValues(
+                          alpha: 0.2,
+                        ),
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(
-                        color: AppColors.primaryGold,
-                      ),
+                      borderSide: BorderSide(color: AppColors.primaryGold),
                     ),
                   ),
                 ),
@@ -1722,11 +1959,17 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(),
-                child: Text('Cancel', style: TextStyle(color: context.colorPalette.subTitleColor)),
+                child: Text(
+                  'Cancel',
+                  style: TextStyle(color: context.colorPalette.subTitleColor),
+                ),
               ),
               Obx(
                 () => ElevatedButton(
-                  onPressed: hasPassword && widget.controller.actionState != CurrentAppState.LOADING
+                  onPressed:
+                      hasPassword &&
+                          widget.controller.actionState !=
+                              CurrentAppState.LOADING
                       ? () async {
                           final password = passwordController.text.trim();
                           Navigator.of(dialogContext).pop();
@@ -1739,15 +1982,30 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                       : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primaryGold,
-                    disabledBackgroundColor: AppColors.primaryGold.withValues(alpha: 0.35),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    disabledBackgroundColor: AppColors.primaryGold.withValues(
+                      alpha: 0.35,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
-                  child: widget.controller.actionState == CurrentAppState.LOADING
+                  child:
+                      widget.controller.actionState == CurrentAppState.LOADING
                       ? const SizedBox(
-                          width: 16, height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
                         )
-                      : const Text('Create Admin', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                      : const Text(
+                          'Create Admin',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                 ),
               ),
             ],
@@ -1769,7 +2027,9 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
 
           return AlertDialog(
             backgroundColor: context.colorPalette.backgroundColor,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             title: Row(
               children: [
                 Container(
@@ -1778,7 +2038,11 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                     color: Colors.red.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(Icons.no_accounts_rounded, color: Colors.red, size: 20),
+                  child: const Icon(
+                    Icons.no_accounts_rounded,
+                    color: Colors.red,
+                    size: 20,
+                  ),
                 ),
                 SizedBox(width: context.getResponsiveSize(2)),
                 Text(
@@ -1872,20 +2136,22 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide(
-                        color: context.colorPalette.subTitleColor.withValues(alpha: 0.2),
+                        color: context.colorPalette.subTitleColor.withValues(
+                          alpha: 0.2,
+                        ),
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide(
-                        color: context.colorPalette.subTitleColor.withValues(alpha: 0.2),
+                        color: context.colorPalette.subTitleColor.withValues(
+                          alpha: 0.2,
+                        ),
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(
-                        color: Colors.red,
-                      ),
+                      borderSide: const BorderSide(color: Colors.red),
                     ),
                   ),
                 ),
@@ -1894,11 +2160,17 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(),
-                child: Text('Cancel', style: TextStyle(color: context.colorPalette.subTitleColor)),
+                child: Text(
+                  'Cancel',
+                  style: TextStyle(color: context.colorPalette.subTitleColor),
+                ),
               ),
               Obx(
                 () => ElevatedButton(
-                  onPressed: hasPassword && widget.controller.actionState != CurrentAppState.LOADING
+                  onPressed:
+                      hasPassword &&
+                          widget.controller.actionState !=
+                              CurrentAppState.LOADING
                       ? () async {
                           final password = passwordController.text.trim();
                           Navigator.of(dialogContext).pop();
@@ -1911,14 +2183,27 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.red,
                     disabledBackgroundColor: Colors.red.withValues(alpha: 0.35),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
-                  child: widget.controller.actionState == CurrentAppState.LOADING
+                  child:
+                      widget.controller.actionState == CurrentAppState.LOADING
                       ? const SizedBox(
-                          width: 16, height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
                         )
-                      : const Text('Remove Admin', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                      : const Text(
+                          'Remove Admin',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                 ),
               ),
             ],
@@ -1942,7 +2227,11 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                 color: const Color(0xFFD4AF37).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.store_rounded, color: Color(0xFFD4AF37), size: 20),
+              child: const Icon(
+                Icons.store_rounded,
+                color: Color(0xFFD4AF37),
+                size: 20,
+              ),
             ),
             SizedBox(width: context.getResponsiveSize(2)),
             Text(
@@ -1967,11 +2256,15 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text('Cancel', style: TextStyle(color: context.colorPalette.subTitleColor)),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: context.colorPalette.subTitleColor),
+            ),
           ),
           Obx(
             () => ElevatedButton(
-              onPressed: widget.controller.actionState == CurrentAppState.LOADING
+              onPressed:
+                  widget.controller.actionState == CurrentAppState.LOADING
                   ? null
                   : () async {
                       Navigator.of(dialogContext).pop();
@@ -1983,14 +2276,26 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                     },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFD4AF37),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               child: widget.controller.actionState == CurrentAppState.LOADING
                   ? const SizedBox(
-                      width: 16, height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     )
-                  : const Text('Confirm', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                  : const Text(
+                      'Confirm',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
             ),
           ),
         ],
@@ -2012,7 +2317,11 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                 color: AppColors.primaryGold.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.ios_share_rounded, color: AppColors.primaryGold, size: 20),
+              child: const Icon(
+                Icons.ios_share_rounded,
+                color: AppColors.primaryGold,
+                size: 20,
+              ),
             ),
             SizedBox(width: context.getResponsiveSize(2)),
             Text(
@@ -2037,11 +2346,15 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text('Cancel', style: TextStyle(color: context.colorPalette.subTitleColor)),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: context.colorPalette.subTitleColor),
+            ),
           ),
           Obx(
             () => ElevatedButton(
-              onPressed: widget.controller.actionState == CurrentAppState.LOADING
+              onPressed:
+                  widget.controller.actionState == CurrentAppState.LOADING
                   ? null
                   : () async {
                       final ok = await widget.controller.toggleShareAccess(
@@ -2057,14 +2370,26 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                     },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryGold,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               child: widget.controller.actionState == CurrentAppState.LOADING
                   ? const SizedBox(
-                      width: 16, height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     )
-                  : const Text('Confirm', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                  : const Text(
+                      'Confirm',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
             ),
           ),
         ],
@@ -2085,7 +2410,9 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
 
           return AlertDialog(
             backgroundColor: context.colorPalette.backgroundColor,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             contentPadding: EdgeInsets.fromLTRB(
               context.getResponsiveSize(5),
               context.getResponsiveSize(4),
@@ -2185,20 +2512,22 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide(
-                        color: context.colorPalette.subTitleColor.withValues(alpha: 0.2),
+                        color: context.colorPalette.subTitleColor.withValues(
+                          alpha: 0.2,
+                        ),
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide(
-                        color: context.colorPalette.subTitleColor.withValues(alpha: 0.2),
+                        color: context.colorPalette.subTitleColor.withValues(
+                          alpha: 0.2,
+                        ),
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(
-                        color: Colors.orange,
-                      ),
+                      borderSide: BorderSide(color: Colors.orange),
                     ),
                   ),
                 ),
@@ -2236,16 +2565,21 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
               ),
               Obx(
                 () => ElevatedButton(
-                  onPressed: hasPassword && widget.controller.actionState != CurrentAppState.LOADING
+                  onPressed:
+                      hasPassword &&
+                          widget.controller.actionState !=
+                              CurrentAppState.LOADING
                       ? () async {
                           final password = _newPasswordController.text.trim();
                           setDialogState(() => apiError = null);
-                          final result = await widget.controller.adminResetPassword(
-                            userId: widget.user.id,
-                            newPassword: password,
-                          );
+                          final result = await widget.controller
+                              .adminResetPassword(
+                                userId: widget.user.id,
+                                newPassword: password,
+                              );
                           if (result) {
-                            if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+                            if (dialogContext.mounted)
+                              Navigator.of(dialogContext).pop();
                             if (context.mounted) Navigator.of(context).pop();
                           } else {
                             setDialogState(() {
@@ -2258,7 +2592,9 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                       : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.orange,
-                    disabledBackgroundColor: Colors.orange.withValues(alpha: 0.35),
+                    disabledBackgroundColor: Colors.orange.withValues(
+                      alpha: 0.35,
+                    ),
                     visualDensity: VisualDensity.compact,
                     padding: EdgeInsets.symmetric(
                       horizontal: context.getResponsiveSize(3),
@@ -2268,10 +2604,15 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  child: widget.controller.actionState == CurrentAppState.LOADING
+                  child:
+                      widget.controller.actionState == CurrentAppState.LOADING
                       ? const SizedBox(
-                          width: 16, height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
                         )
                       : Text(
                           'Reset Password',

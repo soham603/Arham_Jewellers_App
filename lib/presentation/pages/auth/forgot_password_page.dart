@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:ratnesh_gold_app/utils/ContextExtensions.dart';
 
-import '../../../app/routes/app_routes.dart';
 import '../../../core/constants/admin_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/animated_text_field.dart';
@@ -285,7 +284,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                             ),
                           ),
                         ),
-                        onPressed: () => Get.toNamed(AppRoutes.login),
+                        onPressed: () => Get.back(),
                         child: Text(
                           'Back to Sign In',
                           style: TextStyle(

@@ -10,7 +10,9 @@ import 'package:ratnesh_gold_app/utils/ContextExtensions.dart';
 import 'package:ratnesh_gold_app/utils/Enums.dart';
 
 class ApproveUsersScreen extends StatefulWidget {
-  const ApproveUsersScreen({super.key});
+  const ApproveUsersScreen({super.key, this.user});
+
+  final UserSearchModel? user;
 
   @override
   State<ApproveUsersScreen> createState() => _ApproveUsersScreenState();
@@ -37,6 +39,13 @@ class _ApproveUsersScreenState extends State<ApproveUsersScreen> {
         controller.loadMore();
       }
     });
+    if (widget.user != null) {
+      _selectedUser = widget.user;
+      controller.focusUser(widget.user!);
+    } else if (controller.state == CurrentAppState.SUCCESS ||
+        controller.state == CurrentAppState.ERROR) {
+      controller.fetchRequests();
+    }
   }
 
   @override
@@ -44,6 +53,9 @@ class _ApproveUsersScreenState extends State<ApproveUsersScreen> {
     _scroll.dispose();
     _searchController.dispose();
     _searchFocusNode.dispose();
+    if (widget.user != null) {
+      controller.resetSelection();
+    }
     super.dispose();
   }
 
@@ -132,7 +144,8 @@ class _ApproveUsersScreenState extends State<ApproveUsersScreen> {
                       key: ValueKey(list[index].id),
                       request: list[index],
                       controller: controller,
-                      onApprove: (isRetailer) => _showDatePicker(context, list[index], isRetailer),
+                      onApprove: (isRetailer) =>
+                          _showDatePicker(context, list[index], isRetailer),
                       onReject: () => _confirmReject(context, list[index]),
                     );
                   },
@@ -154,7 +167,9 @@ class _ApproveUsersScreenState extends State<ApproveUsersScreen> {
         context.heightPercent(1),
       ),
       child: Obx(() {
-        if (controller.searchMode == SearchMode.USER && controller.selectedUserId != null && _selectedUser != null) {
+        if (controller.searchMode == SearchMode.USER &&
+            controller.selectedUserId != null &&
+            _selectedUser != null) {
           return Container(
             padding: EdgeInsets.symmetric(
               horizontal: context.getResponsiveSize(3),
@@ -257,7 +272,9 @@ class _ApproveUsersScreenState extends State<ApproveUsersScreen> {
                       _selectedUser = null;
                     },
                     child: Container(
-                      margin: EdgeInsets.only(right: context.getResponsiveSize(2)),
+                      margin: EdgeInsets.only(
+                        right: context.getResponsiveSize(2),
+                      ),
                       padding: EdgeInsets.all(context.getResponsiveSize(2.5)),
                       decoration: BoxDecoration(
                         color: context.colorPalette.primaryColor,
@@ -277,7 +294,7 @@ class _ApproveUsersScreenState extends State<ApproveUsersScreen> {
                 ],
               ),
             ),
-            if (controller.searchMode == SearchMode.USER && 
+            if (controller.searchMode == SearchMode.USER &&
                 _searchController.text.trim().isNotEmpty)
               _searchResultsDropdown(context),
           ],
@@ -342,9 +359,7 @@ class _ApproveUsersScreenState extends State<ApproveUsersScreen> {
       if (results.isNotEmpty) {
         return Container(
           margin: EdgeInsets.only(top: context.heightPercent(1)),
-          constraints: BoxConstraints(
-            maxHeight: context.heightPercent(40),
-          ),
+          constraints: BoxConstraints(maxHeight: context.heightPercent(40)),
           decoration: BoxDecoration(
             color: context.colorPalette.boxColor,
             borderRadius: BorderRadius.circular(12),
@@ -441,13 +456,15 @@ class _ApproveUsersScreenState extends State<ApproveUsersScreen> {
     final initialDate = req.approvedTill != null && req.status == 'APPROVED'
         ? req.approvedTill!
         : DateTime.now().add(const Duration(days: 30));
-    
+
     final picked = await showDatePicker(
       context: context,
       initialDate: initialDate,
       firstDate: DateTime.now().add(const Duration(days: 1)),
       lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
-      helpText: req.status == 'APPROVED' ? 'EXTEND ACCESS UNTIL' : 'GRANT ACCESS UNTIL',
+      helpText: req.status == 'APPROVED'
+          ? 'EXTEND ACCESS UNTIL'
+          : 'GRANT ACCESS UNTIL',
       builder: (ctx, child) => Theme(
         data: Theme.of(ctx).copyWith(
           colorScheme: ColorScheme.light(
@@ -457,7 +474,10 @@ class _ApproveUsersScreenState extends State<ApproveUsersScreen> {
             onSurface: context.colorPalette.textColor,
           ),
           datePickerTheme: DatePickerThemeData(
-            headerHeadlineStyle: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
+            headerHeadlineStyle: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w600,
+            ),
             headerHelpStyle: const TextStyle(fontSize: 13),
             dayStyle: const TextStyle(fontSize: 14),
             weekdayStyle: const TextStyle(fontSize: 12),
@@ -486,7 +506,9 @@ class _ApproveUsersScreenState extends State<ApproveUsersScreen> {
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
           backgroundColor: context.colorPalette.backgroundColor,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           contentPadding: EdgeInsets.fromLTRB(
             context.getResponsiveSize(5),
             context.getResponsiveSize(4),
@@ -552,7 +574,9 @@ class _ApproveUsersScreenState extends State<ApproveUsersScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.primaryGold.withValues(alpha: 0.06),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.primaryGold.withValues(alpha: 0.2)),
+                  border: Border.all(
+                    color: AppColors.primaryGold.withValues(alpha: 0.2),
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -707,9 +731,7 @@ class _ApproveUsersScreenState extends State<ApproveUsersScreen> {
               onPressed: controller.actionState == CurrentAppState.LOADING
                   ? null
                   : () async {
-                      await controller.rejectRequest(
-                        requestId: req.id,
-                      );
+                      await controller.rejectRequest(requestId: req.id);
                       if (dialogContext.mounted) {
                         Navigator.of(dialogContext).pop();
                       }
@@ -783,8 +805,7 @@ class _ApproveUsersScreenState extends State<ApproveUsersScreen> {
     return ListView.separated(
       padding: EdgeInsets.all(context.getResponsiveSize(4)),
       itemCount: 5,
-      separatorBuilder: (_, _) =>
-          SizedBox(height: context.heightPercent(1.5)),
+      separatorBuilder: (_, _) => SizedBox(height: context.heightPercent(1.5)),
       itemBuilder: (_, _) => _shimmerCard(context),
     );
   }
@@ -896,18 +917,20 @@ class _ApproveUsersScreenState extends State<ApproveUsersScreen> {
           ),
           SizedBox(height: context.heightPercent(1.5)),
           Text(
-            controller.searchMode == SearchMode.PHONE && controller.searchQuery.isNotEmpty
+            controller.searchMode == SearchMode.PHONE &&
+                    controller.searchQuery.isNotEmpty
                 ? 'No ${controller.activeFilter.toLowerCase()} requests for this phone number'
                 : controller.selectedUserId != null
-                    ? 'No ${controller.activeFilter.toLowerCase()} requests for this user'
-                    : 'No ${controller.activeFilter.toLowerCase()} requests',
+                ? 'No ${controller.activeFilter.toLowerCase()} requests for this user'
+                : 'No ${controller.activeFilter.toLowerCase()} requests',
             style: TextStyle(
               fontSize: context.getResponsiveSize(4.5),
               fontWeight: FontWeight.w600,
               color: context.colorPalette.textColor,
             ),
           ),
-          if (controller.searchQuery.isNotEmpty || controller.selectedUserId != null)
+          if (controller.searchQuery.isNotEmpty ||
+              controller.selectedUserId != null)
             TextButton(
               onPressed: () {
                 setState(() {
@@ -918,9 +941,7 @@ class _ApproveUsersScreenState extends State<ApproveUsersScreen> {
               },
               child: Text(
                 'Clear search',
-                style: TextStyle(
-                  color: context.colorPalette.primaryColor,
-                ),
+                style: TextStyle(color: context.colorPalette.primaryColor),
               ),
             ),
         ],
@@ -1258,14 +1279,18 @@ class _RequestCardState extends State<_RequestCard> {
                         border: Border.all(
                           color: _isRetailer
                               ? const Color(0xFFD4AF37).withValues(alpha: 0.4)
-                              : context.colorPalette.subTitleColor.withValues(alpha: 0.2),
+                              : context.colorPalette.subTitleColor.withValues(
+                                  alpha: 0.2,
+                                ),
                         ),
                       ),
                       child: Row(
                         children: [
                           Icon(
                             Icons.store_rounded,
-                            color: _isRetailer ? const Color(0xFFD4AF37) : context.colorPalette.subTitleColor,
+                            color: _isRetailer
+                                ? const Color(0xFFD4AF37)
+                                : context.colorPalette.subTitleColor,
                             size: context.getResponsiveSize(5),
                           ),
                           SizedBox(width: context.getResponsiveSize(3)),
@@ -1299,7 +1324,9 @@ class _RequestCardState extends State<_RequestCard> {
                                 setState(() => _isRetailer = val);
                               },
                               activeThumbColor: const Color(0xFFD4AF37),
-                              activeTrackColor: const Color(0xFFD4AF37).withValues(alpha: 0.3),
+                              activeTrackColor: const Color(
+                                0xFFD4AF37,
+                              ).withValues(alpha: 0.3),
                             ),
                           ),
                         ],
@@ -1323,14 +1350,18 @@ class _RequestCardState extends State<_RequestCard> {
                         border: Border.all(
                           color: _isRetailer
                               ? const Color(0xFFD4AF37).withValues(alpha: 0.4)
-                              : context.colorPalette.subTitleColor.withValues(alpha: 0.2),
+                              : context.colorPalette.subTitleColor.withValues(
+                                  alpha: 0.2,
+                                ),
                         ),
                       ),
                       child: Row(
                         children: [
                           Icon(
                             Icons.store_rounded,
-                            color: _isRetailer ? const Color(0xFFD4AF37) : context.colorPalette.subTitleColor,
+                            color: _isRetailer
+                                ? const Color(0xFFD4AF37)
+                                : context.colorPalette.subTitleColor,
                             size: context.getResponsiveSize(5),
                           ),
                           SizedBox(width: context.getResponsiveSize(3)),
@@ -1338,16 +1369,16 @@ class _RequestCardState extends State<_RequestCard> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                  Text(
-                                    'Mark as Retailer',
-                                    style: TextStyle(
-                                      fontSize: context.getResponsiveSize(3.5),
-                                      fontWeight: FontWeight.w600,
-                                      color: context.colorPalette.textColor,
-                                    ),
+                                Text(
+                                  'Mark as Retailer',
+                                  style: TextStyle(
+                                    fontSize: context.getResponsiveSize(3.5),
+                                    fontWeight: FontWeight.w600,
+                                    color: context.colorPalette.textColor,
                                   ),
-                                  Text(
-                                    'Grant retailer privileges',
+                                ),
+                                Text(
+                                  'Grant retailer privileges',
                                   style: TextStyle(
                                     fontSize: context.getResponsiveSize(2.8),
                                     color: context.colorPalette.subTitleColor,
@@ -1360,9 +1391,12 @@ class _RequestCardState extends State<_RequestCard> {
                             scale: 0.7,
                             child: Switch(
                               value: _isRetailer,
-                              onChanged: (val) => _confirmRetailerToggle(context, req, val),
+                              onChanged: (val) =>
+                                  _confirmRetailerToggle(context, req, val),
                               activeThumbColor: const Color(0xFFD4AF37),
-                              activeTrackColor: const Color(0xFFD4AF37).withValues(alpha: 0.3),
+                              activeTrackColor: const Color(
+                                0xFFD4AF37,
+                              ).withValues(alpha: 0.3),
                             ),
                           ),
                         ],
@@ -1372,8 +1406,10 @@ class _RequestCardState extends State<_RequestCard> {
                   ],
 
                   Obx(() {
-                    final isLoading = widget.controller.actionState == CurrentAppState.LOADING && 
-                                     widget.controller.actioningId == req.id;
+                    final isLoading =
+                        widget.controller.actionState ==
+                            CurrentAppState.LOADING &&
+                        widget.controller.actioningId == req.id;
 
                     if (req.status == 'PENDING') {
                       return Row(
@@ -1544,7 +1580,11 @@ class _RequestCardState extends State<_RequestCard> {
     }
   }
 
-  void _confirmRetailerToggle(BuildContext context, AccessRequestModel req, bool newValue) {
+  void _confirmRetailerToggle(
+    BuildContext context,
+    AccessRequestModel req,
+    bool newValue,
+  ) {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -1603,8 +1643,9 @@ class _RequestCardState extends State<_RequestCard> {
             ),
           ),
           Obx(() {
-            final isLoading = widget.controller.actionState == CurrentAppState.LOADING &&
-                              widget.controller.actioningId == req.id;
+            final isLoading =
+                widget.controller.actionState == CurrentAppState.LOADING &&
+                widget.controller.actioningId == req.id;
             return ElevatedButton(
               onPressed: isLoading
                   ? null
@@ -1619,34 +1660,34 @@ class _RequestCardState extends State<_RequestCard> {
                         setState(() => _isRetailer = newValue);
                       }
                     },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFD4AF37),
-              visualDensity: VisualDensity.compact,
-              padding: EdgeInsets.symmetric(
-                horizontal: context.getResponsiveSize(3),
-                vertical: context.heightPercent(0.6),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFD4AF37),
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.symmetric(
+                  horizontal: context.getResponsiveSize(3),
+                  vertical: context.heightPercent(0.6),
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            child: widget.controller.actionState == CurrentAppState.LOADING
-                ? const SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
+              child: widget.controller.actionState == CurrentAppState.LOADING
+                  ? const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Text(
+                      'Confirm',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                        fontSize: context.getResponsiveSize(3.2),
+                      ),
                     ),
-                  )
-                : Text(
-                    'Confirm',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                      fontSize: context.getResponsiveSize(3.2),
-                    ),
-                  ),
             );
           }),
         ],
@@ -1659,10 +1700,7 @@ class _SearchResultTile extends StatelessWidget {
   final UserSearchModel user;
   final VoidCallback onTap;
 
-  const _SearchResultTile({
-    required this.user,
-    required this.onTap,
-  });
+  const _SearchResultTile({required this.user, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -1674,7 +1712,9 @@ class _SearchResultTile extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: context.getResponsiveSize(4.5),
-              backgroundColor: context.colorPalette.primaryColor.withValues(alpha: 0.1),
+              backgroundColor: context.colorPalette.primaryColor.withValues(
+                alpha: 0.1,
+              ),
               child: Text(
                 user.displayName.isNotEmpty
                     ? user.displayName[0].toUpperCase()
@@ -1729,7 +1769,9 @@ class _SearchResultTile extends StatelessWidget {
                 vertical: context.heightPercent(0.3),
               ),
               decoration: BoxDecoration(
-                color: _getStatusColor(user.accountStatus).withValues(alpha: 0.1),
+                color: _getStatusColor(
+                  user.accountStatus,
+                ).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(

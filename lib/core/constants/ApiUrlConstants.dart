@@ -15,6 +15,7 @@ class ApiUrlConstants {
   static const String REFRESH_TOKEN = '/api/v1/auth/refresh-token';
   static const String FORGOT_PASSWORD = '/api/v1/auth/forgot-password';
   static const String CHANGE_PASSWORD = '/api/v1/auth/change-password';
+  static const String EDIT_PROFILE = '/api/v1/auth/edit-profile';
   static const String USER_PROFILE = '/api/v1/auth/me';
   static const String ADMIN_RESET_PASSWORD = '/api/v1/admin-access/admin-reset-password';
   static const String DEVICE_CHANGE_REQUEST = '/api/v1/auth/device-change-request';

@@ -10,6 +10,7 @@ class UserModel {
   final String? accountStatus;
   final String? area;
   final String? city;
+  final String? state;
   final String? companyName;
   final String? deviceId;
   final String? deviceName;
@@ -33,6 +34,7 @@ class UserModel {
     this.accountStatus,
     this.area,
     this.city,
+    this.state,
     this.companyName,
     this.deviceId,
     this.deviceName,
@@ -58,6 +60,7 @@ class UserModel {
       accountStatus: json['accountStatus'],
       area: json['area'],
       city: json['city'],
+      state: json['state'],
       companyName: json['companyName'],
       deviceId: json['deviceId'],
       deviceName: json['deviceName'],
@@ -84,6 +87,7 @@ class UserModel {
       'accountStatus': accountStatus,
       'area': area,
       'city': city,
+      'state': state,
       'companyName': companyName,
       'deviceId': deviceId,
       'deviceName': deviceName,

@@ -34,6 +34,7 @@ class _RegisterPageState extends State<RegisterPage> {
   late final TextEditingController companyNameController;
   late final TextEditingController staffNameController;
   late final TextEditingController staffPhoneController;
+  late final FocusNode gstFocusNode;
 
   String? _selectedState;
   String? _selectedCity;
@@ -170,7 +171,7 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   String? _validateGST(String? value) {
-    if (value == null || value.trim().isEmpty) return 'GST number is required';
+    if (value == null || value.trim().isEmpty) return null;
     if (!_gstRegex.hasMatch(value.trim().toUpperCase())) {
       return 'Enter a valid 15‑digit GST number';
     }
@@ -196,7 +197,6 @@ class _RegisterPageState extends State<RegisterPage> {
         passwordController.text.trim().isNotEmpty &&
         nameController.text.trim().isNotEmpty &&
         phoneController.text.trim().isNotEmpty &&
-        gstController.text.trim().isNotEmpty &&
         stateController.text.trim().isNotEmpty &&
         cityController.text.trim().isNotEmpty &&
         areaController.text.trim().isNotEmpty &&
@@ -239,6 +239,7 @@ class _RegisterPageState extends State<RegisterPage> {
     companyNameController = TextEditingController();
     staffNameController = TextEditingController();
     staffPhoneController = TextEditingController();
+    gstFocusNode = FocusNode();
 
     for (final c in _allControllers) {
       c.addListener(_onFieldChanged);
@@ -251,6 +252,7 @@ class _RegisterPageState extends State<RegisterPage> {
       c.removeListener(_onFieldChanged);
       c.dispose();
     }
+    gstFocusNode.dispose();
     super.dispose();
   }
 
@@ -260,6 +262,61 @@ class _RegisterPageState extends State<RegisterPage> {
       return;
     }
 
+    if (_isSubmitting) return;
+
+    if (gstController.text.trim().isEmpty) {
+      final proceedWithoutGst = await _confirmRegisterWithoutGst();
+      if (!mounted) return;
+      if (!proceedWithoutGst) {
+        gstFocusNode.requestFocus();
+        return;
+      }
+    }
+
+    await _submitRegistration();
+  }
+
+  Future<bool> _confirmRegisterWithoutGst() async {
+    final proceed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text(
+          'Register without a GST number?',
+          style: TextStyle(
+            fontSize: context.getResponsiveSize(4.2).clamp(16.0, 24.0),
+            fontWeight: FontWeight.w700,
+            color: AppColors.textDark,
+          ),
+        ),
+        content: Text(
+          "You haven't added a GST number. It appears on your invoices — "
+          'you can add it now, or share it with us later.',
+          style: TextStyle(
+            fontSize: context.getResponsiveSize(3.4).clamp(13.0, 20.0),
+            color: AppColors.textMuted,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Add GST number'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primaryGold,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Register without GST'),
+          ),
+        ],
+      ),
+    );
+    return proceed ?? false;
+  }
+
+  Future<void> _submitRegistration() async {
     if (_isSubmitting) return;
     setState(() => _isSubmitting = true);
 
@@ -274,17 +331,18 @@ class _RegisterPageState extends State<RegisterPage> {
           ? rawName.join(' ')
           : rawName.toString();
 
-      final fullPhoneNumber =
-          '+91${phoneController.text.trim()}';
-      final fcmToken = await NotificationService().getTokenWithRetry(maxRetries: 2);
+      final fullPhoneNumber = '+91${phoneController.text.trim()}';
+      final fcmToken = await NotificationService().getTokenWithRetry(
+        maxRetries: 2,
+      );
 
       await authController.registerUser(
         email: emailController.text.trim(),
         password: passwordController.text.trim(),
         name: nameController.text.trim(),
         phoneNumber: fullPhoneNumber,
-        deviceId: finalDeviceId, 
-        deviceName: finalDeviceName, 
+        deviceId: finalDeviceId,
+        deviceName: finalDeviceName,
         gstNumber: gstController.text.trim().toUpperCase(),
         state: stateController.text.trim(),
         city: cityController.text.trim(),
@@ -295,7 +353,7 @@ class _RegisterPageState extends State<RegisterPage> {
         staffPhoneNumber: staffPhoneController.text.trim(),
         fcmToken: fcmToken,
         context: context,
-        onSuccess: () => Get.offNamed(AppRoutes.login),
+        onSuccess: () => Get.offAllNamed(AppRoutes.login),
       );
     } catch (e) {
       if (mounted) {
@@ -575,11 +633,11 @@ class _RegisterPageState extends State<RegisterPage> {
                                 ),
                                 AnimatedTextField(
                                   controller: gstController,
-                                  hintText: 'GST NO. *',
+                                  hintText: 'GST NO. (Optional)',
                                   textCapitalization:
                                       TextCapitalization.characters,
                                   maxLength: 15,
-                                  isRequired: true,
+                                  focusNode: gstFocusNode,
                                   validator: _validateGST,
                                 ),
 
@@ -762,8 +820,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                       ),
                                     ),
                                     GestureDetector(
-                                      onTap: () =>
-                                          Get.offNamed(AppRoutes.login),
+                                      onTap: () => Get.back(),
                                       child: Text(
                                         'Sign In',
                                         style: TextStyle(

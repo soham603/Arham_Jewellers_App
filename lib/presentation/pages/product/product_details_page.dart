@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:ratnesh_gold_app/app/routes/app_routes.dart';
 import 'package:ratnesh_gold_app/core/theme/app_colors.dart';
 import 'package:ratnesh_gold_app/core/utils/formatters.dart';
 import 'package:ratnesh_gold_app/core/utils/string_utils.dart';
@@ -373,7 +374,10 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                               ),
                             ),
                             onPressed: () {
-                              Navigator.of(context).popUntil((route) => route.isFirst);
+                              Get.until(
+                                (route) =>
+                                    route.settings.name == AppRoutes.home,
+                              );
                               Get.find<NavigationController>().switchTab(NavigationController.cartIndex);
                             },
                             child: Row(
@@ -520,35 +524,10 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
               child: Stack(
                 children: [
                   Positioned.fill(
-                    child: Container(
-                      color: const Color(0xFFE6E1D9),
-                      child: product.displayImageUrl != null &&
-                              product.displayImageUrl!.trim().isNotEmpty
-                          ? CachedNetworkImage(
-                              imageUrl: product.displayImageUrl!,
-                              fit: BoxFit.contain,
-                              placeholder: (context, url) => Shimmer.fromColors(
-                                baseColor: const Color(0xFFE7E2DB),
-                                highlightColor: const Color(0xFFF5F1EB),
-                                child: Container(color: Colors.white),
-                              ),
-                              errorWidget: (context, url, error) => Center(
-                                child: Icon(
-                                  Icons.image_not_supported_outlined,
-                                  size: context.getResponsiveSize(12),
-                                  color: Colors.grey,
-                                ),
-                              ),
-                            )
-                          : Center(
-                              child: Text(
-                                '[ No Image ]',
-                                style: TextStyle(
-                                  fontSize: context.getResponsiveSize(5),
-                                  color: const Color(0xFF8C7E68),
-                                ),
-                              ),
-                            ),
+                    child: _ProductImageGallery(
+                      key: ValueKey(product.id),
+                      heroTag: product.id,
+                      images: product.galleryImages,
                     ),
                   ),
 
@@ -1280,5 +1259,244 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       progress.dispose();
       cancelled.dispose();
     }
+  }
+}
+
+class _ProductImageGallery extends StatefulWidget {
+  const _ProductImageGallery({super.key, required this.images, this.heroTag});
+
+  final List<String> images;
+  final String? heroTag;
+
+  @override
+  State<_ProductImageGallery> createState() => _ProductImageGalleryState();
+}
+
+class _ProductImageGalleryState extends State<_ProductImageGallery> {
+  int _selectedIndex = 0;
+
+  int get _safeIndex {
+    if (widget.images.isEmpty) return 0;
+    if (_selectedIndex < 0) return 0;
+    if (_selectedIndex >= widget.images.length) return widget.images.length - 1;
+    return _selectedIndex;
+  }
+
+  String? get _currentImage {
+    if (widget.images.isEmpty) return null;
+    final image = widget.images[_safeIndex].trim();
+    return image.isEmpty ? null : image;
+  }
+
+  @override
+  void didUpdateWidget(covariant _ProductImageGallery oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.heroTag != widget.heroTag ||
+        _selectedIndex >= widget.images.length) {
+      _selectedIndex = 0;
+    }
+  }
+
+  void _step(int delta) {
+    final count = widget.images.length;
+    if (count < 2) return;
+    setState(() {
+      _selectedIndex = (_safeIndex + delta + count) % count;
+    });
+  }
+
+  void _select(int index) {
+    if (index == _safeIndex) return;
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final images = widget.images;
+    final currentImage = _currentImage;
+    final hasGallery = images.length > 1;
+
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Container(
+            color: const Color(0xFFE6E1D9),
+            child: currentImage != null
+                ? AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 180),
+                    switchInCurve: Curves.easeOut,
+                    switchOutCurve: Curves.easeIn,
+                    child: CachedNetworkImage(
+                      key: ValueKey(currentImage),
+                      imageUrl: currentImage,
+                      fit: BoxFit.contain,
+                      width: double.infinity,
+                      height: double.infinity,
+                      fadeInDuration: const Duration(milliseconds: 180),
+                      fadeOutDuration: const Duration(milliseconds: 180),
+                      placeholder: (context, url) => Shimmer.fromColors(
+                        baseColor: const Color(0xFFE7E2DB),
+                        highlightColor: const Color(0xFFF5F1EB),
+                        child: Container(color: Colors.white),
+                      ),
+                      errorWidget: (context, url, error) => Center(
+                        child: Icon(
+                          Icons.image_not_supported_outlined,
+                          size: context.getResponsiveSize(12),
+                          color: Colors.grey,
+                        ),
+                      ),
+                    ),
+                  )
+                : Center(
+                    child: Text(
+                      '[ No Image ]',
+                      style: TextStyle(
+                        fontSize: context.getResponsiveSize(5),
+                        color: const Color(0xFF8C7E68),
+                      ),
+                    ),
+                  ),
+          ),
+        ),
+        if (hasGallery) ...[
+          Positioned(
+            left: context.getResponsiveSize(0.5),
+            top: 0,
+            bottom: 0,
+            child: Align(
+              alignment: const Alignment(0, -0.06),
+              child: _GalleryArrow(
+                icon: Icons.chevron_left,
+                label: 'Previous image, ${_safeIndex + 1} of ${images.length}',
+                onTap: () => _step(-1),
+              ),
+            ),
+          ),
+          Positioned(
+            right: context.getResponsiveSize(0.5),
+            top: 0,
+            bottom: 0,
+            child: Align(
+              alignment: const Alignment(0, -0.06),
+              child: _GalleryArrow(
+                icon: Icons.chevron_right,
+                label: 'Next image, ${_safeIndex + 1} of ${images.length}',
+                onTap: () => _step(1),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: context.heightPercent(1.4),
+            child: _GalleryDots(
+              count: images.length,
+              index: _safeIndex,
+              onTap: _select,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _GalleryArrow extends StatelessWidget {
+  const _GalleryArrow({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final diameter = context.getResponsiveSize(9.5);
+
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Padding(
+          padding: EdgeInsets.all(context.getResponsiveSize(1.5)),
+          child: Container(
+            width: diameter,
+            height: diameter,
+            decoration: BoxDecoration(
+              color: const Color(0xFF1A1815).withValues(alpha: 0.42),
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.08),
+                  blurRadius: 6,
+                ),
+              ],
+            ),
+            child: Icon(
+              icon,
+              size: context.getResponsiveSize(5.5),
+              color: Colors.white,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GalleryDots extends StatelessWidget {
+  const _GalleryDots({
+    required this.count,
+    required this.index,
+    required this.onTap,
+  });
+
+  final int count;
+  final int index;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Image ${index + 1} of $count',
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: context.getResponsiveSize(1.5)),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(count, (i) {
+            final isActive = i == index;
+            return GestureDetector(
+              onTap: () => onTap(i),
+              behavior: HitTestBehavior.opaque,
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: context.getResponsiveSize(1),
+                ),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  curve: Curves.easeOut,
+                  width: context.getResponsiveSize(isActive ? 4 : 1.6),
+                  height: context.getResponsiveSize(1.6),
+                  decoration: BoxDecoration(
+                    color: isActive
+                        ? AppColors.primaryGold
+                        : AppColors.textDark.withValues(alpha: 0.35),
+                    borderRadius: BorderRadius.circular(100),
+                  ),
+                ),
+              ),
+            );
+          }),
+        ),
+      ),
+    );
   }
 }

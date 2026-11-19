@@ -815,6 +815,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final locationParts = <String>[];
     if (user.area != null && user.area!.isNotEmpty) locationParts.add(user.area!);
     if (user.city != null && user.city!.isNotEmpty) locationParts.add(user.city!);
+    if (user.state != null && user.state!.isNotEmpty) locationParts.add(user.state!);
     if (user.pincode != null && user.pincode!.isNotEmpty) locationParts.add(user.pincode!);
     if (locationParts.isNotEmpty) {
       details.add(_DetailItem(
@@ -870,16 +871,52 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               SizedBox(width: context.getResponsiveSize(2)),
-              Text(
-                'Personal Details',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: context.getResponsiveSize(4.5),
-                  color: AppColors.textDark,
+              Expanded(
+                child: Text(
+                  'Personal Details',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: context.getResponsiveSize(4.5),
+                    color: AppColors.textDark,
+                  ),
                 ),
               ),
-              const Spacer(),
-              if (user.accountStatus != null)
+              GestureDetector(
+                onTap: () => Get.toNamed(AppRoutes.editProfile),
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: context.getResponsiveSize(2.5),
+                    vertical: context.heightPercent(0.6),
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryGold.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(100),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.edit_outlined,
+                        color: AppColors.primaryGold,
+                        size: context.getResponsiveSize(3.2),
+                      ),
+                      SizedBox(width: context.getResponsiveSize(1)),
+                      Text(
+                        'Edit',
+                        style: TextStyle(
+                          color: AppColors.primaryGold,
+                          fontWeight: FontWeight.w700,
+                          fontSize: context.getResponsiveSize(2.4),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (user.accountStatus != null) ...[
+                SizedBox(width: context.getResponsiveSize(2)),
                 Container(
                   padding: EdgeInsets.symmetric(
                     horizontal: context.getResponsiveSize(2),
@@ -902,6 +939,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                 ),
+              ],
             ],
           ),
           SizedBox(height: context.heightPercent(2)),

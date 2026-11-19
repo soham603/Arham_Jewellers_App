@@ -24,6 +24,14 @@ abstract class IAuthRepository {
     required String oldPassword,
     required String newPassword,
   });
+  Future<({int statusCode, Map<String, dynamic> data})> editProfile({
+    String? name,
+    String? email,
+    String? area,
+    String? city,
+    String? pincode,
+    String? gstNumber,
+  });
   Future<({int statusCode, Map<String, dynamic> data})> getProfile();
   Future<PaginatedResult<HandsetChangeRequestModel>> fetchHandsetRequests({
     Map<String, dynamic>? queryParams,

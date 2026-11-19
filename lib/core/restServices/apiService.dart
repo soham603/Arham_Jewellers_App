@@ -7,8 +7,9 @@ import 'package:ratnesh_gold_app/core/constants/ApiUrlConstants.dart';
 import 'package:ratnesh_gold_app/core/constants/timeout_constants.dart';
 import 'package:ratnesh_gold_app/services/deviceIdService.dart';
 import 'package:ratnesh_gold_app/utils/SessionManager.dart';
+import 'package:ratnesh_gold_app/utils/ToastUtil.dart';
 
-enum _RefreshResult { success, authFailure, otherFailure }
+enum _RefreshResult { success, authFailure, deviceChanged, otherFailure }
 
 class BaseHttpService {
   late final dio.Dio _dio;
@@ -24,6 +25,9 @@ class BaseHttpService {
   Future<String?>? _accessTokenReadFuture;
   String? _cachedAccessToken;
   DateTime? _accessTokenCacheExpiry;
+  String? _lastDeviceChangeMessage;
+  bool _deviceChangeRequired = false;
+  DateTime? _lastDeviceChangeRedirect;
 
   BaseHttpService() {
     _dio = dio.Dio(
@@ -138,6 +142,8 @@ class BaseHttpService {
                 }
               } else if (refreshResult == _RefreshResult.authFailure) {
                 await _handleTokenExpiration();
+              } else if (refreshResult == _RefreshResult.deviceChanged) {
+                await _handleDeviceChanged();
               }
             }
           }
@@ -259,12 +265,16 @@ class BaseHttpService {
               ).toIso8601String(),
       );
       if (extracted != null) {
-        await sessionManager.saveTokens(
+        final stored = await sessionManager.saveTokens(
           accessToken: extracted.access,
           refreshToken: extracted.refresh,
           accessTokenExpiry: extracted.accessExpiry,
           refreshTokenExpiry: extracted.refreshExpiry,
         );
+        if (!stored) {
+          _refreshCompleter!.complete(_RefreshResult.otherFailure);
+          return _RefreshResult.otherFailure;
+        }
 
         _invalidateAccessTokenCache();
 
@@ -276,9 +286,18 @@ class BaseHttpService {
       return _RefreshResult.otherFailure;
     } on dio.DioException catch (e) {
       final status = e.response?.statusCode;
-      final result = (status == 401 || status == 403)
-          ? _RefreshResult.authFailure
-          : _RefreshResult.otherFailure;
+      final code = _extractErrorCode(e.response);
+      final _RefreshResult result;
+      if (code == 'DEVICE_CHANGED') {
+        _lastDeviceChangeMessage = _extractErrorMessage(e.response);
+        _deviceChangeRequired = true;
+        await _clearSessionForDeviceChange();
+        result = _RefreshResult.deviceChanged;
+      } else if (status == 401 || status == 403) {
+        result = _RefreshResult.authFailure;
+      } else {
+        result = _RefreshResult.otherFailure;
+      }
       _refreshCompleter!.complete(result);
       return result;
     } catch (e) {
@@ -366,6 +385,59 @@ class BaseHttpService {
     return null;
   }
 
+  String? _extractErrorCode(dio.Response? response) {
+    final data = response?.data;
+    if (data is Map) {
+      final error = data['error'];
+      if (error is Map && error['code'] is String) {
+        final code = error['code'] as String;
+        if (code.isNotEmpty) return code;
+      }
+      if (data['code'] is String) {
+        final code = data['code'] as String;
+        if (code.isNotEmpty) return code;
+      }
+    }
+    return null;
+  }
+
+  Future<void> _clearSessionForDeviceChange() async {
+    try {
+      await sessionManager.clearTokens().timeout(_tokenReadTimeout);
+    } catch (e) {}
+    _invalidateAccessTokenCache();
+  }
+
+  bool get deviceChangeRequired => _deviceChangeRequired;
+
+  void clearDeviceChangeNotice() {
+    _deviceChangeRequired = false;
+    _lastDeviceChangeMessage = null;
+  }
+
+  Future<void> showDeviceChangeNotice() async {
+    if (!_deviceChangeRequired) return;
+    await _handleDeviceChanged();
+  }
+
+  Future<void> _handleDeviceChanged() async {
+    if (Get.currentRoute == AppRoutes.changeHandset) return;
+
+    final now = DateTime.now();
+    if (_lastDeviceChangeRedirect != null &&
+        now.difference(_lastDeviceChangeRedirect!) <
+            const Duration(seconds: 5)) {
+      return;
+    }
+    _lastDeviceChangeRedirect = now;
+
+    final message = (_lastDeviceChangeMessage?.isNotEmpty ?? false)
+        ? _lastDeviceChangeMessage!
+        : "This device is no longer linked to your account. Please request a device change.";
+    ToastUtils.showError(message, title: 'Device change required');
+    Get.offAllNamed(AppRoutes.changeHandset);
+  }
+
   DateTime? _lastExpirationRedirect;
 
   Future<void> _handleTokenExpiration() async {
@@ -403,6 +475,7 @@ class BaseHttpService {
     } catch (e) {}
 
     final result = await _handleTokenRefresh();
+    if (result == _RefreshResult.deviceChanged) return false;
     return result != _RefreshResult.authFailure;
   }
 

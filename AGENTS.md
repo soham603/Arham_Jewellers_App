@@ -72,6 +72,8 @@ lib/
 - Layer pattern: `presentation` → `domain` (interfaces) ← `data/repositories` (dio calls). Repositories share the singleton `httpClient` exposed by `lib/services/Dependencies.dart`.
 - Every API call goes through the `BaseHttpService` interceptor in `lib/core/restServices/apiService.dart`, which: injects `Authorization: Bearer <token>`, retries 502/503/504 once, refreshes tokens on 401 (deduplicated via a shared completer), and redirects to `/login` when the session is unrecoverable. Requests that must skip auth pass `Options(extra: {"requiresAuth": false})`.
 - Sessions are device-bound. Logins must send `deviceId` from `getDeviceId()` (`lib/services/deviceIdService.dart`). Tokens, expiry, user data, and the admin flag are persisted via `SessionManager` (`lib/utils/SessionManager.dart`).
+- `getDeviceId()` persists a stable id on first use (secure storage + SharedPreferences mirror, seeded from Android `Build.ID`) so OS updates no longer change the device identity; never read `Build.ID` directly elsewhere.
+- A refresh answered with `DEVICE_CHANGED` clears tokens and routes to `/change-handset`; `TOKEN_MISMATCH`/`REFRESH_TOKEN_EXPIRED` still log out to `/login`.
 - Controllers use observable state (`CurrentAppState`, `.obs`) and expose getters rather than mutating `Rx` fields externally. Match that pattern in new controllers.
 
 ## Environment

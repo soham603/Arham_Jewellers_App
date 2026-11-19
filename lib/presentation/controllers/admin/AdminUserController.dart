@@ -25,6 +25,7 @@ class AdminUserController extends GetxController {
   int get total => _total.value;
 
   int _page = 1;
+  int _requestSeq = 0;
   bool _hasMore = true;
   bool get hasMore => _hasMore;
 
@@ -42,16 +43,16 @@ class AdminUserController extends GetxController {
 
   final _searchMode = SearchMode.PHONE.obs;
   SearchMode get searchMode => _searchMode.value;
-  
+
   final _searchQuery = ''.obs;
   String get searchQuery => _searchQuery.value;
-  
+
   final _searchResults = <UserSearchModel>[].obs;
   List<UserSearchModel> get searchResults => _searchResults;
-  
+
   final _searchState = CurrentAppState.INITIAL.obs;
   CurrentAppState get searchState => _searchState.value;
-  
+
   final _selectedUserId = Rxn<String>();
   String? get selectedUserId => _selectedUserId.value;
 
@@ -69,9 +70,14 @@ class AdminUserController extends GetxController {
     super.onClose();
   }
 
-  Future<void> fetchRequests({bool isPagination = false}) async {
+  Future<void> fetchRequests({
+    bool isPagination = false,
+    bool force = false,
+  }) async {
     if (!_hasMore && isPagination) return;
-    if (_state.value == CurrentAppState.LOADING) return;
+    if (!force && _state.value == CurrentAppState.LOADING) return;
+
+    final requestSeq = ++_requestSeq;
 
     if (!isPagination) {
       _state.value = CurrentAppState.LOADING;
@@ -86,7 +92,8 @@ class AdminUserController extends GetxController {
         'status': _activeFilter.value,
       };
 
-      if (_searchQuery.value.trim().isNotEmpty && _searchMode.value == SearchMode.PHONE) {
+      if (_searchQuery.value.trim().isNotEmpty &&
+          _searchMode.value == SearchMode.PHONE) {
         queryParams['phoneNumbers'] = _searchQuery.value.trim();
       } else if (_selectedUserId.value != null) {
         queryParams['userId'] = _selectedUserId.value;
@@ -95,6 +102,8 @@ class AdminUserController extends GetxController {
       final result = await _adminAccessRepo.fetchAccessRequests(
         queryParams: queryParams,
       );
+
+      if (requestSeq != _requestSeq) return;
 
       if (isPagination) {
         _requests.addAll(result.items);
@@ -105,15 +114,17 @@ class AdminUserController extends GetxController {
       _total.value = result.total;
 
       if (result.items.length < _pageLimit) {
-          _hasMore = false;
-        } else {
-          _page++;
-        }
+        _hasMore = false;
+      } else {
+        _page++;
+      }
 
-        _state.value = CurrentAppState.SUCCESS;
+      _state.value = CurrentAppState.SUCCESS;
     } catch (e, st) {
-      _state.value = CurrentAppState.ERROR;
-      _error.value = e.toString();
+      if (requestSeq == _requestSeq) {
+        _state.value = CurrentAppState.ERROR;
+        _error.value = e.toString();
+      }
     }
   }
 
@@ -136,8 +147,8 @@ class AdminUserController extends GetxController {
   }
 
   void toggleSearchMode() {
-    _searchMode.value = _searchMode.value == SearchMode.PHONE 
-        ? SearchMode.USER 
+    _searchMode.value = _searchMode.value == SearchMode.PHONE
+        ? SearchMode.USER
         : SearchMode.PHONE;
     _searchQuery.value = '';
     _searchResults.clear();
@@ -148,7 +159,7 @@ class AdminUserController extends GetxController {
 
   void onSearchTextChanged(String query) {
     _searchQuery.value = query;
-    
+
     if (_searchMode.value == SearchMode.PHONE) {
       _debounce?.cancel();
       if (query.trim().isEmpty) {
@@ -194,6 +205,32 @@ class AdminUserController extends GetxController {
     fetchRequests();
   }
 
+  void focusUser(UserSearchModel user) {
+    _selectedUserId.value = user.id;
+    _searchQuery.value = '';
+    _searchResults.clear();
+    _searchState.value = CurrentAppState.INITIAL;
+
+    final latest = user.accessRequests?.isNotEmpty == true
+        ? user.accessRequests!.first.status.toUpperCase()
+        : 'PENDING';
+    if (const {'PENDING', 'APPROVED', 'REJECTED'}.contains(latest)) {
+      _activeFilter.value = latest;
+    }
+
+    _page = 1;
+    _hasMore = true;
+    fetchRequests(force: true);
+  }
+
+  void resetSelection() {
+    _selectedUserId.value = null;
+    _searchQuery.value = '';
+    _searchResults.clear();
+    _searchState.value = CurrentAppState.INITIAL;
+    _activeFilter.value = 'PENDING';
+  }
+
   void clearSearch() {
     _searchQuery.value = '';
     _searchResults.clear();
@@ -218,7 +255,7 @@ class AdminUserController extends GetxController {
         'retailUser': isRetailer,
       },
       onSuccess: (req) => req.copyWith(
-        status: 'APPROVED', 
+        status: 'APPROVED',
         approvedTill: approvedTillDate,
         isRetailer: isRetailer,
       ),
@@ -229,10 +266,8 @@ class AdminUserController extends GetxController {
     return _handleAction(
       requestId: requestId,
       body: {'requestId': requestId, 'action': 'REJECTED'},
-      onSuccess: (req) => req.copyWith(
-        status: 'REJECTED',
-        clearApprovedTill: true,
-      ),
+      onSuccess: (req) =>
+          req.copyWith(status: 'REJECTED', clearApprovedTill: true),
     );
   }
 
@@ -250,7 +285,9 @@ class AdminUserController extends GetxController {
         actionData: {
           'requestId': requestId,
           'action': 'APPROVED',
-          'approvedTillDate': currentApprovedTill.add(const Duration(days: 1)).toIso8601String(),
+          'approvedTillDate': currentApprovedTill
+              .add(const Duration(days: 1))
+              .toIso8601String(),
           'retailUser': isRetailer,
         },
       );
@@ -267,7 +304,8 @@ class AdminUserController extends GetxController {
         return true;
       }
 
-      final message = response['error']?['message'] ??
+      final message =
+          response['error']?['message'] ??
           response['message'] ??
           "Action failed";
 
@@ -276,8 +314,8 @@ class AdminUserController extends GetxController {
       ToastUtils.showError(message);
       return false;
     } on DioException catch (e, st) {
-
-      String message = e.response?.data?["error"]?["message"] ??
+      String message =
+          e.response?.data?["error"]?["message"] ??
           e.response?.data?["message"] ??
           e.message ??
           "Something went wrong";
@@ -329,7 +367,8 @@ class AdminUserController extends GetxController {
         return true;
       }
 
-      final message = response['error']?['message'] ??
+      final message =
+          response['error']?['message'] ??
           response['message'] ??
           "Action failed";
 
@@ -338,8 +377,8 @@ class AdminUserController extends GetxController {
       ToastUtils.showError(message);
       return false;
     } on DioException catch (e, st) {
-      
-      String message = e.response?.data?["error"]?["message"] ??
+      String message =
+          e.response?.data?["error"]?["message"] ??
           e.response?.data?["message"] ??
           e.message ??
           "Something went wrong";
@@ -359,7 +398,4 @@ class AdminUserController extends GetxController {
   }
 }
 
-enum SearchMode {
-  PHONE,
-  USER,
-}
+enum SearchMode { PHONE, USER }

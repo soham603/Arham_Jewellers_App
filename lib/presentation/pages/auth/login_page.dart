@@ -341,7 +341,7 @@ class _LoginPageState extends State<LoginPage> {
                             deviceId: deviceID,
                             context: context,
                             onSuccess: () {
-                              Get.offNamed(AppRoutes.home);
+                              Get.offAllNamed(AppRoutes.home);
                             },
                           );
                         } else {
@@ -351,7 +351,7 @@ class _LoginPageState extends State<LoginPage> {
                             deviceId: deviceID,
                             context: context,
                             onSuccess: () {
-                              Get.offNamed(AppRoutes.home);
+                              Get.offAllNamed(AppRoutes.home);
                             },
                           );
                         }
