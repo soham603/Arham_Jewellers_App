@@ -486,6 +486,17 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
   }
 }
 
+Color _roleBadgeColor(String? role) {
+  switch (role?.toUpperCase()) {
+    case 'SUPERADMIN':
+      return Colors.purple;
+    case 'ADMIN':
+      return AppColors.primaryGold;
+    default:
+      return const Color(0xFF2D9D59);
+  }
+}
+
 class _UserCard extends StatelessWidget {
   final UserSearchModel user;
   final AdminUserManagementController controller;
@@ -507,6 +518,7 @@ class _UserCard extends StatelessWidget {
     final accentColor = isApproved && isActive
         ? AppColors.primaryGold
         : statusColor;
+    final roleColor = _roleBadgeColor(user.role);
 
     return GestureDetector(
       onTap: () => _showUserDetailSheet(context),
@@ -628,7 +640,7 @@ class _UserCard extends StatelessWidget {
                         vertical: context.heightPercent(0.2),
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.primaryGold.withValues(alpha: 0.12),
+                        color: roleColor.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
@@ -636,12 +648,12 @@ class _UserCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: context.getResponsiveSize(2.5),
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primaryGold,
+                          color: roleColor,
                         ),
                       ),
                     ),
                   ],
-                  if (user.forgotPasswordStatus == 'PENDING') ...[
+                  if (user.hasPendingReset) ...[
                     SizedBox(height: context.heightPercent(0.3)),
                     Container(
                       padding: EdgeInsets.symmetric(
@@ -748,7 +760,9 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
   late bool _isRetailer;
   late bool _shareAccess;
   final _newPasswordController = TextEditingController();
+  final _adminPasswordController = TextEditingController();
   bool _obscureNewPassword = true;
+  bool _obscureAdminPassword = true;
 
   @override
   void initState() {
@@ -773,6 +787,7 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
   @override
   void dispose() {
     _newPasswordController.dispose();
+    _adminPasswordController.dispose();
     super.dispose();
   }
 
@@ -1281,17 +1296,6 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
     );
   }
 
-  Color _roleBadgeColor(String? role) {
-    switch (role?.toUpperCase()) {
-      case 'SUPERADMIN':
-        return Colors.purple;
-      case 'ADMIN':
-        return AppColors.primaryGold;
-      default:
-        return const Color(0xFF2D9D59);
-    }
-  }
-
   Color _accountStatusColor(String? status) {
     switch (status?.toUpperCase()) {
       case 'APPROVED':
@@ -1460,13 +1464,16 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
             ),
           ],
 
-          if (user.forgotPasswordStatus == 'PENDING') ...[
+          if (user.hasPendingReset &&
+              user.id != Get.find<AuthController>().user?.id) ...[
             _sheetDivider(context),
             _actionRow(
               context,
               icon: Icons.lock_reset_rounded,
               title: 'Reset Password',
-              subtitle: 'Set a new password for this user',
+              subtitle: user.role.toUpperCase() == 'SUPERADMIN'
+                  ? 'Approve this Super Admin reset request'
+                  : 'Set a new password for this user',
               color: Colors.orange,
               isLoading:
                   widget.controller.actionState == CurrentAppState.LOADING &&
@@ -2399,14 +2406,22 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
 
   void _showResetPasswordDialog(BuildContext context) {
     _newPasswordController.clear();
+    _adminPasswordController.clear();
     _obscureNewPassword = true;
+    _obscureAdminPassword = true;
     String? apiError;
 
     showDialog(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) {
-          final hasPassword = _newPasswordController.text.trim().isNotEmpty;
+          final isSuperAdminTarget =
+              widget.user.role.toUpperCase() == 'SUPERADMIN';
+          final newPassword = _newPasswordController.text.trim();
+          final hasPassword = isSuperAdminTarget
+              ? newPassword.length >= 8 &&
+                  _adminPasswordController.text.trim().isNotEmpty
+              : newPassword.isNotEmpty;
 
           return AlertDialog(
             backgroundColor: context.colorPalette.backgroundColor,
@@ -2461,7 +2476,9 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Set a new password for ${widget.user.displayName}',
+                  isSuperAdminTarget
+                      ? 'Approve the reset requested by ${widget.user.displayName} by choosing their new password. Enter your own password to confirm.'
+                      : 'Set a new password for ${widget.user.displayName}',
                   style: TextStyle(
                     fontSize: context.getResponsiveSize(3.4),
                     color: context.colorPalette.textColor,
@@ -2479,7 +2496,9 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                     fontSize: context.getResponsiveSize(3.5),
                   ),
                   decoration: InputDecoration(
-                    hintText: 'New Password',
+                    hintText: isSuperAdminTarget
+                        ? 'New Password (min 8 characters)'
+                        : 'New Password',
                     hintStyle: TextStyle(
                       color: context.colorPalette.subTitleColor,
                       fontSize: context.getResponsiveSize(3.3),
@@ -2531,6 +2550,72 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                     ),
                   ),
                 ),
+                if (isSuperAdminTarget) ...[
+                  SizedBox(height: context.heightPercent(1.5)),
+                  TextField(
+                    controller: _adminPasswordController,
+                    obscureText: _obscureAdminPassword,
+                    onChanged: (_) => setDialogState(() {
+                      apiError = null;
+                    }),
+                    style: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: context.getResponsiveSize(3.5),
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'Your Password',
+                      hintStyle: TextStyle(
+                        color: context.colorPalette.subTitleColor,
+                        fontSize: context.getResponsiveSize(3.3),
+                      ),
+                      prefixIcon: Icon(
+                        Icons.verified_user_outlined,
+                        color: context.colorPalette.subTitleColor,
+                        size: context.getResponsiveSize(4.5),
+                      ),
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _obscureAdminPassword
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                          color: Colors.grey.shade500,
+                          size: context.getResponsiveSize(4.5),
+                        ),
+                        onPressed: () {
+                          setDialogState(() {
+                            _obscureAdminPassword = !_obscureAdminPassword;
+                          });
+                        },
+                      ),
+                      filled: true,
+                      fillColor: context.colorPalette.boxColor,
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: context.getResponsiveSize(3),
+                        vertical: context.heightPercent(1.2),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: context.colorPalette.subTitleColor.withValues(
+                            alpha: 0.2,
+                          ),
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: context.colorPalette.subTitleColor.withValues(
+                            alpha: 0.2,
+                          ),
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: Colors.orange),
+                      ),
+                    ),
+                  ),
+                ],
                 if (apiError != null) ...[
                   SizedBox(height: context.heightPercent(0.8)),
                   Text(
@@ -2576,6 +2661,9 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                               .adminResetPassword(
                                 userId: widget.user.id,
                                 newPassword: password,
+                                adminPassword: isSuperAdminTarget
+                                    ? _adminPasswordController.text.trim()
+                                    : null,
                               );
                           if (result) {
                             if (dialogContext.mounted)

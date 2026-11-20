@@ -234,11 +234,17 @@ class AdminUserManagementController extends GetxController {
   Future<bool> adminResetPassword({
     required String userId,
     required String newPassword,
+    String? adminPassword,
   }) async {
     return _handleAction(
       userId: userId,
       actionType: AdminAction.resetPassword,
-      body: {'userId': userId, 'newPassword': newPassword},
+      body: {
+        'userId': userId,
+        'newPassword': newPassword,
+        if (adminPassword != null && adminPassword.isNotEmpty)
+          'adminPassword': adminPassword,
+      },
       actionLabel: 'password reset',
     );
   }

@@ -21,7 +21,6 @@ import 'package:ratnesh_gold_app/presentation/pages/admin/homeVideoManagerScreen
 import 'package:ratnesh_gold_app/presentation/pages/admin/image_sync_page.dart';
 import 'package:ratnesh_gold_app/presentation/pages/admin/pdf_catalog_manager_screen.dart';
 import 'package:ratnesh_gold_app/presentation/pages/admin/stock_sync_page.dart';
-import 'package:ratnesh_gold_app/presentation/pages/admin/super_admin_reset_requests_screen.dart';
 import 'package:ratnesh_gold_app/presentation/pages/admin/userManagementScreen.dart';
 import 'package:ratnesh_gold_app/utils/ContextExtensions.dart';
 import 'package:ratnesh_gold_app/utils/ToastUtil.dart';
@@ -373,15 +372,6 @@ class _SuperAdminPanelScreenState extends State<SuperAdminPanelScreen> {
                     subtitle: "Sessions & access",
                     onTap: () => Get.to(() => const DeveloperDevicesScreen()),
                   ),
-                if (authController.user?.role == 'SUPERADMIN')
-                  _adminTile(
-                    context,
-                    icon: Icons.password_rounded,
-                    title: "Password Resets",
-                    subtitle: "Super Admin resets",
-                    onTap: () =>
-                        Get.to(() => const SuperAdminResetRequestsScreen()),
-                  ),
                 _adminTile(
                   context,
                   icon: Icons.lock_reset_rounded,
@@ -465,11 +455,6 @@ class _SuperAdminPanelScreenState extends State<SuperAdminPanelScreen> {
           _ManagementItem(Icons.devices_rounded, "Developer Devices",
               "Sessions & access",
               () => Get.to(() => const DeveloperDevicesScreen())),
-        if (Get.isRegistered<AuthController>() &&
-            Get.find<AuthController>().user?.role == 'SUPERADMIN')
-          _ManagementItem(Icons.password_rounded, "Password Resets",
-              "Super Admin resets",
-              () => Get.to(() => const SuperAdminResetRequestsScreen())),
         _ManagementItem(Icons.lock_reset_rounded, "Change Password",
             "Update your password",
             () => Get.to(() => const ChangePasswordPage())),

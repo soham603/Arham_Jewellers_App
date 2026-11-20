@@ -19,12 +19,16 @@ class UserSearchModel {
   final String? uuid;
   final bool? isRetailer;
   final String? forgotPasswordStatus;
+  final bool pendingSuperAdminReset;
   final bool? shareAccess;
 
   String get displayName {
     final party = companyName?.trim();
     return (party != null && party.isNotEmpty) ? party : name;
   }
+
+  bool get hasPendingReset =>
+      forgotPasswordStatus == 'PENDING' || pendingSuperAdminReset;
 
   bool get hasPartyName {
     final party = companyName?.trim();
@@ -54,6 +58,7 @@ class UserSearchModel {
     this.uuid,
     this.isRetailer,
     this.forgotPasswordStatus,
+    this.pendingSuperAdminReset = false,
     this.shareAccess,
   });
 
@@ -85,6 +90,7 @@ class UserSearchModel {
       uuid: json['uuid'],
       isRetailer: json['retailUser'] ?? false,
       forgotPasswordStatus: json['forgotPasswordStatus'],
+      pendingSuperAdminReset: json['pendingSuperAdminReset'] == true,
       shareAccess: json['shareAccess'] ?? false,
     );
   }
@@ -109,6 +115,7 @@ class UserSearchModel {
       'uuid': uuid,
       'retailUser': isRetailer,
       'forgotPasswordStatus': forgotPasswordStatus,
+      'pendingSuperAdminReset': pendingSuperAdminReset,
       'shareAccess': shareAccess,
     };
   }
@@ -132,6 +139,7 @@ class UserSearchModel {
     String? uuid,
     bool? isRetailer,
     String? forgotPasswordStatus,
+    bool? pendingSuperAdminReset,
     bool? shareAccess,
   }) {
     return UserSearchModel(
@@ -153,6 +161,8 @@ class UserSearchModel {
       uuid: uuid ?? this.uuid,
       isRetailer: isRetailer ?? this.isRetailer,
       forgotPasswordStatus: forgotPasswordStatus ?? this.forgotPasswordStatus,
+      pendingSuperAdminReset:
+          pendingSuperAdminReset ?? this.pendingSuperAdminReset,
       shareAccess: shareAccess ?? this.shareAccess,
     );
   }
