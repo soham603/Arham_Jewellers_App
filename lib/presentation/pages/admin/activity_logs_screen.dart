@@ -322,12 +322,7 @@ class _ActivityLogsScreenState extends State<ActivityLogsScreen> {
 
     return Container(
       constraints: BoxConstraints(maxWidth: context.widthPercent(64)),
-      padding: EdgeInsets.fromLTRB(
-        context.getResponsiveSize(2.5),
-        context.heightPercent(0.5),
-        context.getResponsiveSize(1.2),
-        context.heightPercent(0.5),
-      ),
+      padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
       decoration: BoxDecoration(
         color: background ?? AppColors.primaryGold.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
@@ -336,7 +331,7 @@ class _ActivityLogsScreenState extends State<ActivityLogsScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: context.getResponsiveSize(3.2), color: color),
-          SizedBox(width: context.getResponsiveSize(1.2)),
+          const SizedBox(width: 6),
           Flexible(
             child: Text(
               label,
@@ -349,11 +344,11 @@ class _ActivityLogsScreenState extends State<ActivityLogsScreen> {
               ),
             ),
           ),
-          SizedBox(width: context.getResponsiveSize(1)),
+          const SizedBox(width: 2),
           GestureDetector(
             onTap: onRemove,
             child: Padding(
-              padding: EdgeInsets.all(context.getResponsiveSize(0.8)),
+              padding: const EdgeInsets.all(5),
               child: Icon(
                 Icons.close_rounded,
                 size: context.getResponsiveSize(3.4),
@@ -1519,7 +1514,7 @@ class _ActivityDetailSheet extends StatelessWidget {
               (entry) => _detailRow(
                 context,
                 _humanize(entry.key),
-                entry.value.toString(),
+                _displayValue(entry.value.toString()),
               ),
             ),
           ],
@@ -1619,7 +1614,7 @@ class _ActivityDetailSheet extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  change.from ?? '—',
+                  _displayValue(change.from),
                   style: TextStyle(
                     fontSize: context.getResponsiveSize(3),
                     color: AppColors.textMuted,
@@ -1639,7 +1634,7 @@ class _ActivityDetailSheet extends StatelessWidget {
               ),
               Expanded(
                 child: Text(
-                  change.to ?? '—',
+                  _displayValue(change.to),
                   style: TextStyle(
                     fontSize: context.getResponsiveSize(3),
                     fontWeight: FontWeight.w700,
@@ -1781,6 +1776,20 @@ String? _maskPhone(String? value) {
     return '${phone.substring(0, 2)}•••${phone.substring(phone.length - 2)}';
   }
   return '${phone.substring(0, 5)}•••${phone.substring(phone.length - 4)}';
+}
+
+final RegExp _isoDatePattern = RegExp(
+  r'^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$',
+);
+
+String _displayValue(String? raw) {
+  final text = raw?.trim() ?? '';
+  if (text.isEmpty || text.toLowerCase() == 'null') return '—';
+  if (!_isoDatePattern.hasMatch(text)) return text;
+  final parsed = DateTime.tryParse(text);
+  if (parsed == null) return text;
+  final ist = parsed.toUtc().add(const Duration(hours: 5, minutes: 30));
+  return DateFormat('d MMM yyyy').format(ist);
 }
 
 String _humanize(String value) {
@@ -2202,9 +2211,7 @@ class _ActivityFilterSheetState extends State<_ActivityFilterSheet> {
                 onTap: () => setState(() => _status = value),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
-                  margin: EdgeInsets.symmetric(
-                    horizontal: context.getResponsiveSize(0.8),
-                  ),
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
                   padding: EdgeInsets.symmetric(
                     vertical: context.heightPercent(0.8),
                   ),

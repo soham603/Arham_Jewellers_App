@@ -381,8 +381,9 @@ class StockSyncPage extends StatelessWidget {
     final summary = result.summary;
     final failed = (summary.imagesFailed ?? 0) + (summary.dbFailed ?? 0);
     final ranAt =
-        summary.syncRunAt ??
-        formatDate(result.ranAt, pattern: 'dd MMM yyyy • hh:mm a');
+        summary.syncRunAt != null && summary.syncRunAt!.trim().isNotEmpty
+        ? formatAlphaDateTime(summary.syncRunAt)
+        : formatDate(result.ranAt, pattern: 'dd MMM yyyy • hh:mm a');
     final title = result.kind == StockSyncKind.full
         ? 'Full catalog sync result'
         : 'Backfill result';
@@ -467,7 +468,7 @@ class StockSyncPage extends StatelessWidget {
               context,
               summary.lastSyncDate == _sentinel
                   ? 'Last sync: backfilled from the beginning'
-                  : 'Last sync: ${summary.lastSyncDate}',
+                  : 'Last sync: ${formatAlphaDateTime(summary.lastSyncDate)}',
               const Color(0xFFF5EFE7),
               AppColors.textDark,
             ),

@@ -46,6 +46,23 @@ String formatDate(DateTime date, {String pattern = 'dd MMM yyyy'}) {
   return DateFormat(pattern).format(date);
 }
 
+String formatAlphaDateTime(
+  String? value, {
+  String pattern = 'dd MMM yyyy • hh:mm a',
+}) {
+  final text = value?.trim() ?? '';
+  if (text.isEmpty) return '—';
+  final match = RegExp(
+    r'^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})(?:\.\d+)?$',
+  ).firstMatch(text);
+  final parsed = DateTime.tryParse(
+    match == null ? text : '${match[1]}T${match[2]}+05:30',
+  );
+  if (parsed == null) return text;
+  final ist = parsed.toUtc().add(const Duration(hours: 5, minutes: 30));
+  return DateFormat(pattern).format(ist);
+}
+
 String? formatWeight(Object? value) {
   final raw = value?.toString().trim();
   if (raw == null || raw.isEmpty || raw.toLowerCase() == 'null') {

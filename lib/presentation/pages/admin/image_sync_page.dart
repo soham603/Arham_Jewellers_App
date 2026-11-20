@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:ratnesh_gold_app/core/theme/app_colors.dart';
+import 'package:ratnesh_gold_app/core/utils/formatters.dart';
 import 'package:ratnesh_gold_app/presentation/controllers/admin/ImageSyncController.dart';
 import 'package:ratnesh_gold_app/utils/ContextExtensions.dart';
 import 'package:ratnesh_gold_app/utils/Enums.dart';
@@ -425,7 +426,7 @@ class ImageSyncPage extends StatelessWidget {
                   ),
                   if (item.tagGenerateDate != null)
                     Text(
-                      'Generated: ${item.tagGenerateDate}',
+                      'Generated: ${formatAlphaDateTime(item.tagGenerateDate)}',
                       style: TextStyle(
                         color: AppColors.textMuted,
                         fontSize: context.getResponsiveSize(3),
