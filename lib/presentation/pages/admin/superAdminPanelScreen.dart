@@ -14,12 +14,14 @@ import 'package:ratnesh_gold_app/presentation/pages/admin/carouselManagerScreen.
 import 'package:ratnesh_gold_app/presentation/pages/auth/change_password_page.dart';
 import 'package:ratnesh_gold_app/presentation/pages/admin/categoryManagerScreen.dart';
 import 'package:ratnesh_gold_app/presentation/pages/admin/craftsmanManagerScreen.dart';
+import 'package:ratnesh_gold_app/presentation/pages/admin/developer_devices_screen.dart';
 import 'package:ratnesh_gold_app/presentation/pages/admin/goldRateScreen.dart';
 import 'package:ratnesh_gold_app/presentation/pages/admin/handsetChangeScreen.dart';
 import 'package:ratnesh_gold_app/presentation/pages/admin/homeVideoManagerScreen.dart';
 import 'package:ratnesh_gold_app/presentation/pages/admin/image_sync_page.dart';
 import 'package:ratnesh_gold_app/presentation/pages/admin/pdf_catalog_manager_screen.dart';
 import 'package:ratnesh_gold_app/presentation/pages/admin/stock_sync_page.dart';
+import 'package:ratnesh_gold_app/presentation/pages/admin/super_admin_reset_requests_screen.dart';
 import 'package:ratnesh_gold_app/presentation/pages/admin/userManagementScreen.dart';
 import 'package:ratnesh_gold_app/utils/ContextExtensions.dart';
 import 'package:ratnesh_gold_app/utils/ToastUtil.dart';
@@ -363,6 +365,23 @@ class _SuperAdminPanelScreenState extends State<SuperAdminPanelScreen> {
                     subtitle: "Logins, access, rates & security",
                     onTap: () => Get.to(() => const ActivityLogsScreen()),
                   ),
+                if (authController.user?.role == 'SUPERADMIN')
+                  _adminTile(
+                    context,
+                    icon: Icons.devices_rounded,
+                    title: "Developer Devices",
+                    subtitle: "Sessions & access",
+                    onTap: () => Get.to(() => const DeveloperDevicesScreen()),
+                  ),
+                if (authController.user?.role == 'SUPERADMIN')
+                  _adminTile(
+                    context,
+                    icon: Icons.password_rounded,
+                    title: "Password Resets",
+                    subtitle: "Super Admin resets",
+                    onTap: () =>
+                        Get.to(() => const SuperAdminResetRequestsScreen()),
+                  ),
                 _adminTile(
                   context,
                   icon: Icons.lock_reset_rounded,
@@ -441,6 +460,16 @@ class _SuperAdminPanelScreenState extends State<SuperAdminPanelScreen> {
           _ManagementItem(Icons.receipt_long_rounded, "Activity Logs",
               "Logins, access, rates & security",
               () => Get.to(() => const ActivityLogsScreen())),
+        if (Get.isRegistered<AuthController>() &&
+            Get.find<AuthController>().user?.role == 'SUPERADMIN')
+          _ManagementItem(Icons.devices_rounded, "Developer Devices",
+              "Sessions & access",
+              () => Get.to(() => const DeveloperDevicesScreen())),
+        if (Get.isRegistered<AuthController>() &&
+            Get.find<AuthController>().user?.role == 'SUPERADMIN')
+          _ManagementItem(Icons.password_rounded, "Password Resets",
+              "Super Admin resets",
+              () => Get.to(() => const SuperAdminResetRequestsScreen())),
         _ManagementItem(Icons.lock_reset_rounded, "Change Password",
             "Update your password",
             () => Get.to(() => const ChangePasswordPage())),

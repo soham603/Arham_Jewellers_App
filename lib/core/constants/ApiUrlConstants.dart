@@ -74,6 +74,10 @@ class ApiUrlConstants {
   static const String ADMIN_ACCESS_TOGGLE_RETAILER = '/api/v1/admin-access/toggle-retailer';
   static const String ADMIN_ACCESS_TOGGLE_SHARE_ACCESS = '/api/v1/admin-access/toggle-share-access';
   static const String ADMIN_ACCESS_UPDATE_USER_ACTIVATION = '/api/v1/admin-access/update-user-activation';
+  static const String DEVELOPER_SESSIONS = '/api/v1/admin-access/developer-sessions';
+  static const String DEVELOPER_ACCOUNT = '/api/v1/admin-access/developer-account';
+  static const String PASSWORD_RESET_REQUESTS = '/api/v1/admin-access/password-reset-requests';
+  static const String PASSWORD_RESET_REQUEST_ACTION = '/api/v1/admin-access/password-reset-requests/action';
 
   static const String ACTIVITY_LOGS = '/api/v1/admin-access/activity-logs';
   static const String ACTIVITY_LOG_BY_ID = ACTIVITY_LOGS;

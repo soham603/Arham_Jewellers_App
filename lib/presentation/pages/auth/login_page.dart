@@ -335,10 +335,17 @@ class _LoginPageState extends State<LoginPage> {
                             '+91${phoneController.text.trim()}';
 
                         if (isAdminLogin) {
+                          String deviceName;
+                          try {
+                            deviceName = await getDeviceName();
+                          } catch (_) {
+                            deviceName = 'Unknown Device';
+                          }
                           await authController.loginAdminWithPhone(
                             phoneNumber: fullPhoneNumber,
                             password: passwordController.text.trim(),
                             deviceId: deviceID,
+                            deviceName: deviceName,
                             context: context,
                             onSuccess: () {
                               Get.offAllNamed(AppRoutes.home);

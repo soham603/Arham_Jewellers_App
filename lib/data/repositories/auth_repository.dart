@@ -31,6 +31,7 @@ class AuthRepository extends BaseRepository implements IAuthRepository {
     required String phone,
     required String password,
     required String deviceId,
+    String? deviceName,
     String? fcmToken,
   }) async {
     final response = await dio.post(
@@ -40,6 +41,9 @@ class AuthRepository extends BaseRepository implements IAuthRepository {
         "phoneNumber": phone,
         "password": password,
         "deviceId": deviceId,
+        "client": "app",
+        if (deviceName != null && deviceName.isNotEmpty)
+          "deviceName": deviceName,
         if (fcmToken != null && fcmToken.isNotEmpty) "fcmToken": fcmToken,
       },
     );

@@ -21,6 +21,7 @@ class UserModel {
   final bool? completedProfile;
   final bool? isRetailer;
   final bool? shareAccess;
+  final bool isDeveloperSuperAdmin;
 
   UserModel({
     required this.id,
@@ -45,6 +46,7 @@ class UserModel {
     this.completedProfile,
     this.isRetailer,
     this.shareAccess,
+    this.isDeveloperSuperAdmin = false,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
@@ -71,6 +73,7 @@ class UserModel {
       completedProfile: json['completedProfile'],
       isRetailer: json['retailUser'],
       shareAccess: json['shareAccess'] ?? false,
+      isDeveloperSuperAdmin: json['isDeveloperSuperAdmin'] == true,
     );
   }
 
@@ -98,6 +101,7 @@ class UserModel {
       'completedProfile': completedProfile,
       'retailUser': isRetailer,
       'shareAccess': shareAccess,
+      'isDeveloperSuperAdmin': isDeveloperSuperAdmin,
     };
   }
 }

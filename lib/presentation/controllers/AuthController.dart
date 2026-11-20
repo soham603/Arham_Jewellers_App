@@ -239,6 +239,7 @@ class AuthController extends GetxController with WidgetsBindingObserver {
     required String phoneNumber,
     required String password,
     required String deviceId,
+    String? deviceName,
     required BuildContext context,
     VoidCallback? onSuccess,
   }) async {
@@ -254,6 +255,7 @@ class AuthController extends GetxController with WidgetsBindingObserver {
         phone: phoneNumber,
         password: password,
         deviceId: deviceId,
+        deviceName: deviceName,
         fcmToken: fcmToken,
       );
 

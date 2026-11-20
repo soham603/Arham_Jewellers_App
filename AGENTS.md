@@ -71,7 +71,7 @@ lib/
 
 - Layer pattern: `presentation` → `domain` (interfaces) ← `data/repositories` (dio calls). Repositories share the singleton `httpClient` exposed by `lib/services/Dependencies.dart`.
 - Every API call goes through the `BaseHttpService` interceptor in `lib/core/restServices/apiService.dart`, which: injects `Authorization: Bearer <token>`, retries 502/503/504 once, refreshes tokens on 401 (deduplicated via a shared completer), and redirects to `/login` when the session is unrecoverable. Requests that must skip auth pass `Options(extra: {"requiresAuth": false})`.
-- Sessions are device-bound. Logins must send `deviceId` from `getDeviceId()` (`lib/services/deviceIdService.dart`). Tokens, expiry, user data, and the admin flag are persisted via `SessionManager` (`lib/utils/SessionManager.dart`).
+- Sessions are device-bound. Logins must send `deviceId` from `getDeviceId()` (`lib/services/deviceIdService.dart`); admin login also sends `deviceName` and `client: "app"`. Tokens, expiry, user data, and the admin flag are persisted via `SessionManager` (`lib/utils/SessionManager.dart`). Non-developer Super Admins are bound like customers (a different handset gives `DEVICE_CHANGED`); the developer Super Admin (`UserModel.isDeveloperSuperAdmin`) is exempt and may hold several concurrent sessions.
 - `getDeviceId()` persists a stable id on first use (secure storage + SharedPreferences mirror, seeded from Android `Build.ID`) so OS updates no longer change the device identity; never read `Build.ID` directly elsewhere.
 - A refresh answered with `DEVICE_CHANGED` clears tokens and routes to `/change-handset`; `TOKEN_MISMATCH`/`REFRESH_TOKEN_EXPIRED` still log out to `/login`.
 - Controllers use observable state (`CurrentAppState`, `.obs`) and expose getters rather than mutating `Rx` fields externally. Match that pattern in new controllers.
@@ -88,21 +88,27 @@ For verifying flows against `https://api.ratneshgold.com/`. Test accounts only �
 
 | Role | Phone | Password |
 |---|---|---|
-| Admin | +919879879870 | Admin@1234 |
+| Super Admin (owner) | +919408451986 | Admin@1234 |
+| Super Admin (owner) | +919638944002 | Admin@1234 |
+| Super Admin (developer) | +919879879870 | Admin@1234 |
 | Customer | +918097137041 | Parth@1234 |
 
 Notes:
 
+- `Admin@1234` is a temporary launch password for all three Super Admins — verify flows with it, then change it.
 - The app normalizes 10-digit numbers to `+91XXXXXXXXXX`; the raw API requires the international format.
 - Customer accounts are device-bound on the backend. The app sends the real device id from `getDeviceId()`; for direct API logins outside the app (e.g. curling `+918097137041`), pass that account's registered `deviceId` (`SP1A.210812.016`) — otherwise login fails with `Device mismatch`.
-- Admin and customer use separate endpoints (`user-login` vs `admin-login`); the app chooses based on account type and stores the result in the `isAdmin` flag.
+- Admin and customer use separate endpoints (`user-login` vs `admin-login`); the app chooses based on account type and stores the result in the `isAdmin` flag. Super Admin owners are handset-bound through `admin-login`; a `DEVICE_CHANGED` on refresh routes them to `/change-handset`, where another Super Admin must approve the new device.
 
 ## Roles & Admin management
 
 - Roles are `USER`, `ADMIN`, `SUPERADMIN`; `AuthController.isAdmin` only distinguishes admin vs customer. The Super Admin panel is `SuperAdminPanelScreen`; `profileScreen.dart` picks it over `AdminPanelScreen` when `user.role == 'SUPERADMIN'`.
-- **Self password change (all roles):** shared `ChangePasswordPage` (`lib/presentation/pages/auth/change_password_page.dart`) calling `AuthController.changePassword` → `PUT /api/v1/auth/change-password`. Reachable for customers via Profile → Security, and for admins via the Super Admin panel. Requires the current password; no admin can reset a super admin. Backend does not invalidate sessions, so the user stays signed in after changing.
+- **Two kinds of Super Admin.** `UserModel.isDeveloperSuperAdmin` marks the single developer Super Admin (`+919879879870`). The two owners are device-bound like customers; the developer has no device restriction and can hold multiple concurrent sessions.
+- **Self password change (all roles):** shared `ChangePasswordPage` (`lib/presentation/pages/auth/change_password_page.dart`) calling `AuthController.changePassword` → `PUT /api/v1/auth/change-password`. Reachable for customers via Profile → Security, and for admins via the Super Admin panel. Requires the current password; a plain admin can never reset a Super Admin. Backend does not invalidate sessions, so the user stays signed in after changing.
+- **Super Admin recovery is peer-approved.** Forgot-password accepts a Super Admin phone and raises a request the *other* Super Admins approve in `super_admin_reset_requests_screen.dart` (`DeveloperSecurityController`); the approver re-enters their own password, self-approval is blocked, and approval revokes the target's sessions.
+- **Developer account controls** live in `developer_devices_screen.dart` (`GET/DELETE /admin-access/developer-sessions`, `PATCH /admin-access/developer-account`): Super Admins can revoke the developer's sessions and disable/enable the account. The developer cannot change its own status, and at least one active Super Admin must remain.
 - **Admins list:** `UserManagementScreen` filter `ADMIN` shows both `SUPERADMIN` and `ADMIN`. The backend `get-all-users` returns super admins to a super admin, so they are visible here.
-- **No UI can create a `SUPERADMIN`.** `create/remove-admin` are gated to `role == 'SUPERADMIN'` and operate on `ADMIN` only.
+- **No UI can create a `SUPERADMIN`.** `create/remove-admin` are gated to `role == 'SUPERADMIN'` and operate on `ADMIN` only. The fixed set (two owners + one developer) is provisioned by the backend `src/scripts/provisionSuperAdmins.ts`.
 
 ## Code Style
 

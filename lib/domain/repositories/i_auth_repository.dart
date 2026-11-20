@@ -12,6 +12,7 @@ abstract class IAuthRepository {
     required String phone,
     required String password,
     required String deviceId,
+    String? deviceName,
     String? fcmToken,
   });
   Future<({int statusCode, Map<String, dynamic> data})> registerUser({
