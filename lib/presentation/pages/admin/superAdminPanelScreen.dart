@@ -7,6 +7,7 @@ import 'package:ratnesh_gold_app/presentation/controllers/admin/AdminUserControl
 import 'package:ratnesh_gold_app/presentation/controllers/admin/AdminUserManagementController.dart';
 import 'package:ratnesh_gold_app/presentation/controllers/admin/GoldRateController.dart';
 import 'package:ratnesh_gold_app/presentation/controllers/admin/HandsetChangeController.dart';
+import 'package:ratnesh_gold_app/presentation/pages/admin/activity_logs_screen.dart';
 import 'package:ratnesh_gold_app/presentation/pages/admin/approveOrders.dart';
 import 'package:ratnesh_gold_app/presentation/pages/admin/approveUsers.dart';
 import 'package:ratnesh_gold_app/presentation/pages/admin/carouselManagerScreen.dart';
@@ -354,6 +355,14 @@ class _SuperAdminPanelScreenState extends State<SuperAdminPanelScreen> {
                   subtitle: "Full sync & backfill",
                   onTap: () => Get.to(() => const StockSyncPage()),
                 ),
+                if (authController.user?.role == 'SUPERADMIN')
+                  _adminTile(
+                    context,
+                    icon: Icons.receipt_long_rounded,
+                    title: "Activity Logs",
+                    subtitle: "Logins, access, rates & security",
+                    onTap: () => Get.to(() => const ActivityLogsScreen()),
+                  ),
                 _adminTile(
                   context,
                   icon: Icons.lock_reset_rounded,
@@ -427,6 +436,11 @@ class _SuperAdminPanelScreenState extends State<SuperAdminPanelScreen> {
         _ManagementItem(Icons.sync_rounded, "Stock Sync",
             "Full sync & backfill",
             () => Get.to(() => const StockSyncPage())),
+        if (Get.isRegistered<AuthController>() &&
+            Get.find<AuthController>().user?.role == 'SUPERADMIN')
+          _ManagementItem(Icons.receipt_long_rounded, "Activity Logs",
+              "Logins, access, rates & security",
+              () => Get.to(() => const ActivityLogsScreen())),
         _ManagementItem(Icons.lock_reset_rounded, "Change Password",
             "Update your password",
             () => Get.to(() => const ChangePasswordPage())),

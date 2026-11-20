@@ -340,6 +340,7 @@ class AuthController extends GetxController with WidgetsBindingObserver {
   }) async {
     final sessionManager = SessionManager();
     try {
+      await _revokeServerSession();
       await NotificationService().unsubscribeAllTopics();
       await NotificationService().clearAllNotifications();
       await NotificationService().resetIdCounter();
@@ -365,6 +366,7 @@ class AuthController extends GetxController with WidgetsBindingObserver {
   }) async {
     final sessionManager = SessionManager();
     try {
+      await _revokeServerSession();
       await NotificationService().unsubscribeAllTopics();
       await NotificationService().clearAllNotifications();
       await NotificationService().resetIdCounter();
@@ -382,6 +384,12 @@ class AuthController extends GetxController with WidgetsBindingObserver {
     } catch (e) {
       ToastUtils.showError("Logout failed. Please try again.");
     }
+  }
+
+  Future<void> _revokeServerSession() async {
+    try {
+      await _authRepo.logout().timeout(const Duration(seconds: 5));
+    } catch (_) {}
   }
 
   Future<bool> registerUser({

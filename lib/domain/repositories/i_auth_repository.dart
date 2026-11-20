@@ -33,6 +33,7 @@ abstract class IAuthRepository {
     String? gstNumber,
   });
   Future<({int statusCode, Map<String, dynamic> data})> getProfile();
+  Future<void> logout();
   Future<PaginatedResult<HandsetChangeRequestModel>> fetchHandsetRequests({
     Map<String, dynamic>? queryParams,
   });

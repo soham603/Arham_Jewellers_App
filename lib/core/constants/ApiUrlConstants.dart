@@ -13,6 +13,7 @@ class ApiUrlConstants {
   static const String ADMIN_LOGIN = '/api/v1/auth/admin-login';
   static const String REGISTER = '/api/v1/auth/register';
   static const String REFRESH_TOKEN = '/api/v1/auth/refresh-token';
+  static const String AUTH_LOGOUT = '/api/v1/auth/logout';
   static const String FORGOT_PASSWORD = '/api/v1/auth/forgot-password';
   static const String CHANGE_PASSWORD = '/api/v1/auth/change-password';
   static const String EDIT_PROFILE = '/api/v1/auth/edit-profile';
@@ -73,6 +74,13 @@ class ApiUrlConstants {
   static const String ADMIN_ACCESS_TOGGLE_RETAILER = '/api/v1/admin-access/toggle-retailer';
   static const String ADMIN_ACCESS_TOGGLE_SHARE_ACCESS = '/api/v1/admin-access/toggle-share-access';
   static const String ADMIN_ACCESS_UPDATE_USER_ACTIVATION = '/api/v1/admin-access/update-user-activation';
+
+  static const String ACTIVITY_LOGS = '/api/v1/admin-access/activity-logs';
+  static const String ACTIVITY_LOG_BY_ID = ACTIVITY_LOGS;
+  static String activityLogDetail(String id) => '$ACTIVITY_LOG_BY_ID/$id';
+  static const String SYNC_LOGS = '/api/v1/admin-access/sync-logs';
+  static const String SYNC_LOG_CONTENT = SYNC_LOGS;
+  static String syncLogFile(String name) => '$SYNC_LOG_CONTENT/$name';
 
   static String ancillaryGetPage(String page) => '/api/v1/ancillary/get-page/$page';
   static String ancillaryUpdatePage(String page) => '/api/v1/ancillary/update-page/$page';

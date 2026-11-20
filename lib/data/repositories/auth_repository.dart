@@ -120,6 +120,14 @@ class AuthRepository extends BaseRepository implements IAuthRepository {
   }
 
   @override
+  Future<void> logout() async {
+    await dio.post(
+      ApiUrlConstants.AUTH_LOGOUT,
+      options: Options(extra: {'requiresAuth': true}),
+    );
+  }
+
+  @override
   Future<PaginatedResult<HandsetChangeRequestModel>> fetchHandsetRequests({
     Map<String, dynamic>? queryParams,
   }) async {
