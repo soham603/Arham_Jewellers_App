@@ -1486,7 +1486,7 @@ class _TagSearchSheetState extends State<_TagSearchSheet> {
                       Text(
                         'Search by Tag No',
                         style: TextStyle(
-                          fontSize: 18,
+                          fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: context.colorPalette.textColor,
                         ),
@@ -1495,7 +1495,7 @@ class _TagSearchSheetState extends State<_TagSearchSheet> {
                       Text(
                         'Find a product using the tag number',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 11,
                           color: context.colorPalette.subTitleColor,
                         ),
                       ),
@@ -1513,13 +1513,13 @@ class _TagSearchSheetState extends State<_TagSearchSheet> {
               textInputAction: TextInputAction.search,
               onSubmitted: (_) => _search(),
               style: TextStyle(
-                fontSize: 16,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.5,
                 color: context.colorPalette.textColor,
               ),
               decoration: InputDecoration(
-                hintText: 'e.g. AK21001',
+                hintText: 'Enter tag number',
                 hintStyle: TextStyle(
                   color: context.colorPalette.subTitleColor,
                 ),
@@ -1592,7 +1592,7 @@ class _TagSearchSheetState extends State<_TagSearchSheet> {
                     : Text(
                         'Find Product',
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
                         ),

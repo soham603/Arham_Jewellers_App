@@ -126,22 +126,32 @@ class _HomeVideoSectionState extends State<HomeVideoSection> {
               const SizedBox(height: 8),
               if (isProduct || isCategory)
                 ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 2,
+                  ),
+                  minVerticalPadding: 10,
                   leading: Icon(
                     isProduct
                         ? Icons.shopping_bag_rounded
                         : Icons.category_rounded,
+                    size: 20,
                     color: AppColors.primaryGold,
                   ),
                   title: Text(
                     isProduct ? 'View Product' : 'View Collection',
                     style: const TextStyle(
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textDark,
                     ),
                   ),
                   subtitle: (video.linkName != null &&
                           video.linkName!.isNotEmpty)
-                      ? Text(video.linkName!)
+                      ? Text(
+                          video.linkName!,
+                          style: const TextStyle(fontSize: 12),
+                        )
                       : null,
                   onTap: () {
                     Navigator.of(sheetContext).pop();
@@ -154,13 +164,20 @@ class _HomeVideoSectionState extends State<HomeVideoSection> {
                   },
                 ),
               ListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 2,
+                ),
+                minVerticalPadding: 10,
                 leading: const Icon(
                   Icons.camera_alt_rounded,
+                  size: 20,
                   color: AppColors.primaryGold,
                 ),
                 title: const Text(
                   'View Instagram',
                   style: TextStyle(
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textDark,
                   ),
