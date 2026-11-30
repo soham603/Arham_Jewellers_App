@@ -41,6 +41,9 @@ class AuthController extends GetxController with WidgetsBindingObserver {
   final _changePasswordState = CurrentAppState.INITIAL.obs;
   CurrentAppState get changePasswordState => _changePasswordState.value;
 
+  final _deleteAccountState = CurrentAppState.INITIAL.obs;
+  CurrentAppState get deleteAccountState => _deleteAccountState.value;
+
   final _updateProfileState = CurrentAppState.INITIAL.obs;
   CurrentAppState get updateProfileState => _updateProfileState.value;
 
@@ -508,6 +511,57 @@ class AuthController extends GetxController with WidgetsBindingObserver {
       ToastUtils.showError("An unexpected error occurred");
     }
     return false;
+  }
+
+  Future<String?> deleteAccount({required String password}) async {
+    if (_deleteAccountState.value == CurrentAppState.LOADING) return null;
+
+    try {
+      _deleteAccountState.value = CurrentAppState.LOADING;
+
+      final response = await _authRepo.deleteAccount(password: password);
+
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        _deleteAccountState.value = CurrentAppState.SUCCESS;
+        await _clearLocalSession();
+        return response.data['message'] as String? ??
+            "Your account has been deleted.";
+      }
+
+      _deleteAccountState.value = CurrentAppState.ERROR;
+      ToastUtils.showError(
+        response.data['message'] ?? "Failed to delete account",
+      );
+    } on DioException catch (e) {
+      _deleteAccountState.value = CurrentAppState.ERROR;
+      ToastUtils.showError(DioErrorHelper.getMessage(e));
+    } catch (e) {
+      _deleteAccountState.value = CurrentAppState.ERROR;
+      ToastUtils.showError("An unexpected error occurred");
+    }
+    return null;
+  }
+
+  Future<void> _clearLocalSession() async {
+    final sessionManager = SessionManager();
+    try {
+      await NotificationService().unsubscribeAllTopics();
+      await NotificationService().clearAllNotifications();
+      await NotificationService().resetIdCounter();
+      if (Get.isRegistered<NotificationController>()) {
+        Get.find<NotificationController>().clearAll();
+      }
+      await sessionManager.clearAll();
+      await sessionManager.saveIsAdmin(false);
+      _user.value = null;
+      _isAdmin.value = false;
+      if (Get.isRegistered<CategoryController>()) {
+        Get.find<CategoryController>().invalidateTree();
+      }
+    } catch (_) {
+      _user.value = null;
+      _isAdmin.value = false;
+    }
   }
 
   Future<bool> updateProfile({

@@ -503,6 +503,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                     _changePasswordLink(context),
 
+                    SizedBox(height: context.heightPercent(1)),
+
+                    _deleteAccountLink(context),
+
                     SizedBox(height: context.heightPercent(2)),
 
                     Divider(color: Colors.grey.shade300),
@@ -758,6 +762,77 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     SizedBox(height: context.heightPercent(0.3)),
                     Text(
                       'Keep your account secure',
+                      style: TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: context.getResponsiveSize(3),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.textMuted,
+                size: context.getResponsiveSize(5),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _deleteAccountLink(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: context.heightPercent(1)),
+      child: GestureDetector(
+        onTap: () => Get.toNamed(AppRoutes.deleteAccount),
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: context.getResponsiveSize(4),
+            vertical: context.heightPercent(1.5),
+          ),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.03),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.dangerSoft,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.delete_forever_rounded,
+                  color: AppColors.danger,
+                  size: context.getResponsiveSize(5),
+                ),
+              ),
+              SizedBox(width: context.getResponsiveSize(3)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Delete Account',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: context.getResponsiveSize(4),
+                        color: AppColors.danger,
+                      ),
+                    ),
+                    SizedBox(height: context.heightPercent(0.3)),
+                    Text(
+                      'Permanently remove your account',
                       style: TextStyle(
                         color: AppColors.textMuted,
                         fontSize: context.getResponsiveSize(3),

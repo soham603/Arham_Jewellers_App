@@ -25,6 +25,9 @@ abstract class IAuthRepository {
     required String oldPassword,
     required String newPassword,
   });
+  Future<({int statusCode, Map<String, dynamic> data})> deleteAccount({
+    required String password,
+  });
   Future<({int statusCode, Map<String, dynamic> data})> editProfile({
     String? name,
     String? email,

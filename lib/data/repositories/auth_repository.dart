@@ -91,6 +91,22 @@ class AuthRepository extends BaseRepository implements IAuthRepository {
   }
 
   @override
+  Future<({int statusCode, Map<String, dynamic> data})> deleteAccount({
+    required String password,
+  }) async {
+    final response = await dio.delete(
+      ApiUrlConstants.DELETE_ACCOUNT,
+      options: Options(extra: {"requiresAuth": true}),
+      data: {
+        "password": password,
+        "confirmation": "DELETE",
+        "client": "app",
+      },
+    );
+    return (statusCode: response.statusCode ?? 0, data: response.data as Map<String, dynamic>);
+  }
+
+  @override
   Future<({int statusCode, Map<String, dynamic> data})> editProfile({
     String? name,
     String? email,

@@ -15,6 +15,7 @@ abstract class AppRoutes {
   static const customOrderSuccess = '/custom-order-success';
   static const forgotPassword = '/forgot-password';
   static const changePassword = '/change-password';
+  static const deleteAccount = '/delete-account';
   static const editProfile = '/edit-profile';
   static const wishlist = '/wishlist';
   static const userOrderDetail = '/user-order-detail';
