@@ -25,4 +25,5 @@ abstract class IProductRepository {
   Future<Map<String, dynamic>> triggerStockSync({
     required String overrideLastSyncDate,
   });
+  Future<Map<String, dynamic>> fetchStockSyncStatus();
 }

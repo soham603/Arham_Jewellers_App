@@ -34,6 +34,7 @@ class ApiUrlConstants {
 
   static const String PRODUCTS_ALPHA_SYNC = '/api/v1/products/alpha-sync-products';
   static const String PRODUCTS_ALPHA_FULL_SYNC = '/api/v1/products/alpha-full-sync';
+  static const String PRODUCTS_SYNC_STATUS = '/api/v1/products/sync-status';
 
   static const String CATEGORY_GET_ALL = '/api/v1/category/get-All';
   static const String CATEGORY_CREATE = '/api/v1/category/create';

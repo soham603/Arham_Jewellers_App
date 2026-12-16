@@ -1,5 +1,5 @@
+import 'package:dio/dio.dart';
 import 'package:ratnesh_gold_app/core/constants/ApiUrlConstants.dart';
-import 'package:ratnesh_gold_app/core/constants/timeout_constants.dart';
 import 'package:ratnesh_gold_app/data/repositories/base_repository.dart';
 import 'package:ratnesh_gold_app/domain/entities/paginated_result.dart';
 import 'package:ratnesh_gold_app/domain/entities/productModel.dart';
@@ -112,7 +112,7 @@ class ProductRepository extends BaseRepository implements IProductRepository {
     final response = await dio.post(
       ApiUrlConstants.PRODUCTS_ALPHA_FULL_SYNC,
       data: const <String, dynamic>{},
-      options: AppTimeouts.sync,
+      options: Options(extra: const <String, dynamic>{'noRetry': true}),
     );
     checkApiError(response.data);
     return response.data;
@@ -125,8 +125,15 @@ class ProductRepository extends BaseRepository implements IProductRepository {
     final response = await dio.post(
       ApiUrlConstants.PRODUCTS_ALPHA_SYNC,
       data: <String, dynamic>{'overrideLastSyncDate': overrideLastSyncDate},
-      options: AppTimeouts.sync,
+      options: Options(extra: const <String, dynamic>{'noRetry': true}),
     );
+    checkApiError(response.data);
+    return response.data;
+  }
+
+  @override
+  Future<Map<String, dynamic>> fetchStockSyncStatus() async {
+    final response = await dio.get(ApiUrlConstants.PRODUCTS_SYNC_STATUS);
     checkApiError(response.data);
     return response.data;
   }

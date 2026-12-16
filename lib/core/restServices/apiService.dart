@@ -85,7 +85,8 @@ class BaseHttpService {
           final statusCode = error.response?.statusCode;
 
           if (statusCode == 502 || statusCode == 503 || statusCode == 504) {
-            if (error.requestOptions.extra["retried"] != true) {
+            if (error.requestOptions.extra["retried"] != true &&
+                error.requestOptions.extra["noRetry"] != true) {
               error.requestOptions.extra["retried"] = true;
               await Future.delayed(const Duration(seconds: 2));
               try {

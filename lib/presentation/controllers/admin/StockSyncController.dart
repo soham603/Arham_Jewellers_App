@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
+import 'package:ratnesh_gold_app/data/repositories/base_repository.dart';
 import 'package:ratnesh_gold_app/data/repositories/product_repository.dart';
 import 'package:ratnesh_gold_app/utils/ToastUtil.dart';
 
@@ -103,6 +104,8 @@ class StockSyncController extends GetxController {
 
   final _productRepo = ProductRepository();
 
+  static const Duration _pollInterval = Duration(seconds: 3);
+
   final _runningKind = Rxn<StockSyncKind>();
   StockSyncKind? get runningKind => _runningKind.value;
   bool get isRunning => _runningKind.value != null;
@@ -154,7 +157,8 @@ class StockSyncController extends GetxController {
     });
 
     try {
-      final response = await call();
+      await call();
+      final response = await _waitForCompletion();
       final data = response['data'] is Map
           ? Map<String, dynamic>.from(response['data'] as Map)
           : <String, dynamic>{};
@@ -183,6 +187,34 @@ class StockSyncController extends GetxController {
     }
   }
 
+  Future<Map<String, dynamic>> _waitForCompletion() async {
+    while (true) {
+      final response = await _productRepo.fetchStockSyncStatus();
+      final data = response['data'] is Map
+          ? Map<String, dynamic>.from(response['data'] as Map)
+          : <String, dynamic>{};
+      final status = data['status']?.toString().toUpperCase();
+      if (status == 'COMPLETED') {
+        return response;
+      }
+      if (status == 'FAILED') {
+        final message =
+            data['message']?.toString() ??
+            response['message']?.toString() ??
+            'Stock sync failed';
+        throw ApiException(message, response: response);
+      }
+      if (status == 'RUNNING') {
+        await Future.delayed(_pollInterval);
+        continue;
+      }
+      throw ApiException(
+        'Sync did not start. Please try again.',
+        response: response,
+      );
+    }
+  }
+
   static String formatBackendDate(DateTime date) {
     final y = date.year.toString().padLeft(4, '0');
     final m = date.month.toString().padLeft(2, '0');
@@ -194,9 +226,18 @@ class StockSyncController extends GetxController {
 
   String _errorMessage(Object e) {
     if (e is DioException) {
-      return e.response?.data?['message']?.toString() ??
-          e.message ??
-          'Something went wrong';
+      final data = e.response?.data;
+      if (data is Map) {
+        final message = data['message'] ??
+            (data['error'] is Map ? data['error']['message'] : null);
+        if (message != null && message.toString().trim().isNotEmpty) {
+          return message.toString();
+        }
+      }
+      if (e.message != null && e.message!.trim().isNotEmpty) {
+        return e.message!;
+      }
+      return 'Something went wrong';
     }
     return e.toString();
   }
